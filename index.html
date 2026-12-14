@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>zeecuse — Mommy & Daughter, Custom Stitching & Preloved</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF8F6;
+      color: #1F1A1C;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .brand-wordmark {
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.08em;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen bg-[#FAF8F6] shadow-xl relative pb-24" x-data="zeecuseApp()" x-init="init()">
+
+  <!-- Top Header (Text-Only Brand Wordmark, No Logo) -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F6]/95 backdrop-blur-md border-b border-stone-200/80 px-4 py-3.5 flex items-center justify-between">
+    <div>
+      <h1 class="brand-wordmark text-3xl font-bold lowercase text-rose-950 leading-none">zeecuse</h1>
+      <p class="text-[10px] uppercase tracking-[0.18em] text-stone-500 mt-0.5">Twinning • Bespoke • Preloved</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button @click="showSearch = !showSearch" class="p-2 rounded-full bg-white border border-stone-200 text-stone-700 active:scale-95 transition" aria-label="Search">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      </button>
+      <button @click="activeTab = 'cart'" class="relative p-2 rounded-full bg-rose-950 text-white active:scale-95 transition" aria-label="Bag">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <span x-show="cartCount > 0" x-text="cartCount" class="absolute -top-1 -right-1 bg-amber-500 text-stone-950 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Expandable Search Bar -->
+  <div x-show="showSearch" x-transition class="px-4 py-2.5 bg-white border-b border-stone-200">
+    <input type="text" x-model="searchQuery" placeholder="Search mommy-daughter sets, gowns, preloved..."
+      class="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-rose-900/30">
+  </div>
+
+  <!-- TAB 1: CATALOGUE / SHOP -->
+  <main x-show="activeTab === 'shop'" class="px-4 pt-4 space-y-5">
+
+    <!-- Editorial Hero Banner -->
+    <section class="rounded-2xl bg-gradient-to-br from-rose-950 via-rose-900 to-stone-900 text-white p-5 relative overflow-hidden shadow-sm">
+      <span class="inline-block text-[10px] uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full mb-2">Curated Studio</span>
+      <h2 class="brand-wordmark text-2xl font-semibold leading-snug">Mommy & Daughter Twinning, Custom Tailored & Preloved</h2>
+      <p class="text-xs text-rose-100/85 mt-1.5 leading-relaxed">Handcrafted matching silhouettes, made-to-measure stitching, and quality-verified preloved dresses.</p>
+      <div class="mt-4 flex gap-2">
+        <button @click="activeTab = 'stitching'" class="bg-white text-rose-950 text-xs font-semibold px-3.5 py-2 rounded-xl active:scale-95 transition">Book Custom Stitching</button>
+        <button @click="selectedCategory = 'Preloved'" class="bg-white/15 text-white text-xs font-medium px-3.5 py-2 rounded-xl active:scale-95 transition">Shop Preloved</button>
+      </div>
+    </section>
+
+    <!-- Category Pills -->
+    <section class="flex gap-2 overflow-x-auto no-scrollbar py-1">
+      <template x-for="cat in categories" :key="cat">
+        <button
+          @click="selectedCategory = cat"
+          :class="selectedCategory === cat ? 'bg-rose-950 text-white shadow-sm' : 'bg-white text-stone-600 border border-stone-200'"
+          class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium transition"
+          x-text="cat">
+        </button>
+      </template>
+    </section>
+
+    <!-- Google Drive Path Banner -->
+    <div class="flex items-center justify-between bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2 text-[11px] text-amber-950">
+      <span class="truncate">Drive Storage: <strong>/zeecuse-catalog</strong></span>
+      <button @click="activeTab = 'drive'" class="font-semibold underline text-rose-900 shrink-0 ml-2">+ Link Image</button>
+    </div>
+
+    <!-- Product Grid -->
+    <section class="grid grid-cols-2 gap-3.5">
+      <template x-for="item in filteredProducts" :key="item.id">
+        <article class="bg-white rounded-2xl overflow-hidden border border-stone-200/70 shadow-sm flex flex-col">
+          <div class="relative aspect-[3/4] bg-stone-100 overflow-hidden" @click="openProductModal(item)">
+            <img :src="resolveDriveImage(item)" :alt="item.name"
+              @error="$event.target.src = item.fallbackImg"
+              class="w-full h-full object-cover transition duration-300 hover:scale-105" loading="lazy">
+            <span class="absolute top-2 left-2 text-[10px] font-semibold px-2 py-0.5 rounded-full backdrop-blur-md"
+              :class="{
+                'bg-rose-950/85 text-white': item.category === 'Mommy & Daughter',
+                'bg-amber-500/90 text-stone-950': item.category === 'Custom Stitching',
+                'bg-emerald-800/85 text-white': item.category === 'Preloved'
+              }"
+              x-text="item.badge">
+            </span>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-stone-400" x-text="item.category"></p>
+              <h3 class="text-xs font-semibold text-stone-900 mt-0.5 line-clamp-2" x-text="item.name"></h3>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between">
+              <span class="text-sm font-bold text-rose-950" x-text="formatPrice(item.price)"></span>
+              <button @click="openProductModal(item)" class="text-[11px] font-semibold bg-stone-100 hover:bg-rose-950 hover:text-white text-stone-800 px-2.5 py-1 rounded-lg transition">
+                Select
+              </button>
+            </div>
+          </div>
+        </article>
+      </template>
+    </section>
+  </main>
+
+  <!-- TAB 2: CUSTOM STITCHING STUDIO -->
+  <main x-show="activeTab === 'stitching'" x-cloak class="px-4 pt-4 space-y-4">
+    <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm">
+      <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Custom Stitching Studio</h2>
+      <p class="text-xs text-stone-500 mt-1">Send your fabric preference, measurements, or Drive reference link for bespoke Mommy & Daughter outfits.</p>
+
+      <form @submit.prevent="submitCustomOrder()" class="mt-4 space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-stone-700 block mb-1">Outfit Type</label>
+          <select x-model="customForm.type" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+            <option>Mommy & Daughter Combo Set</option>
+            <option>Mommy Custom Gown / Dress</option>
+            <option>Daughter Party / Ethnic Frock</option>
+            <option>Bridal / Festive Handwork Blouse & Skirt</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Mommy Size / Bust-Waist</label>
+            <input type="text" x-model="customForm.mommySize" placeholder="e.g. M or 36-30 in" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+          </div>
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Daughter Age / Length</label>
+            <input type="text" x-model="customForm.daughterSize" placeholder="e.g. 4 Yrs / 26 in" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+          </div>
+        </div>
+
+        <div>
+          <label class="font-semibold text-stone-700 block mb-1">Fabric & Color Notes</label>
+          <textarea x-model="customForm.notes" rows="2" placeholder="Organza, linen, silk cotton, sleeve style, lace details..." required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2"></textarea>
+        </div>
+
+        <div>
+          <label class="font-semibold text-stone-700 block mb-1">Design Reference (Google Drive Image Link)</label>
+          <input type="url" x-model="customForm.driveRef" placeholder="https://drive.google.com/file/d/..." class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+        </div>
+
+        <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl shadow-sm active:scale-98 transition">
+          Add Custom Stitching Request to Bag
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- TAB 3: GOOGLE DRIVE CATALOGUE MANAGER -->
+  <main x-show="activeTab === 'drive'" x-cloak class="px-4 pt-4 space-y-4">
+    <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Drive Catalogue Sync</h2>
+        <a href="https://drive.google.com/drive/folders/1MYrkL-SnWt06fYph100zCpDsIp0h6U47" target="_blank"
+          class="text-xs font-semibold bg-rose-50 text-rose-900 px-3 py-1.5 rounded-lg border border-rose-200">
+          Open Drive Folder ↗
+        </a>
+      </div>
+      <p class="text-xs text-stone-600 leading-relaxed">
+        Upload dress photos to your <strong>zeecuse-catalog</strong> Google Drive folder, set sharing to <em>Anyone with the link</em>, and paste the link below to publish instantly to your mobile catalogue.
+      </p>
+
+      <form @submit.prevent="addDriveProduct()" class="space-y-3 text-xs pt-1">
+        <div>
+          <label class="font-semibold text-stone-700 block mb-1">Dress / Item Title</label>
+          <input type="text" x-model="newProduct.name" placeholder="e.g. Pastel Peach Organza Twinning Set" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Category</label>
+            <select x-model="newProduct.category" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+              <option>Mommy & Daughter</option>
+              <option>Custom Stitching</option>
+              <option>Preloved</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Price (INR / OMR)</label>
+            <input type="number" step="0.01" x-model="newProduct.price" placeholder="2499" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-stone-700 block mb-1">Google Drive Image Share Link or File Key</label>
+          <input type="text" x-model="newProduct.driveUrl" placeholder="https://drive.google.com/file/d/YOUR_FILE_KEY/view" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+        </div>
+        <div>
+          <label class="font-semibold text-stone-700 block mb-1">Condition / Fabric Tag</label>
+          <input type="text" x-model="newProduct.badge" placeholder="e.g. Like New • Pure Linen" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+        </div>
+        <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl">
+          Publish to zeecuse Catalogue
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- TAB 4: SHOPPING BAG & WHATSAPP CHECKOUT -->
+  <main x-show="activeTab === 'cart'" x-cloak class="px-4 pt-4 space-y-4">
+    <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Your Shopping Bag</h2>
+
+    <template x-if="cart.length === 0">
+      <div class="bg-white rounded-2xl p-8 text-center border border-stone-200/80">
+        <p class="text-sm font-medium text-stone-600">Your zeecuse bag is empty.</p>
+        <button @click="activeTab = 'shop'" class="mt-3 text-xs font-semibold bg-rose-950 text-white px-4 py-2 rounded-xl">Browse Dresses</button>
+      </div>
+    </template>
+
+    <div class="space-y-2.5">
+      <template x-for="(c, idx) in cart" :key="idx">
+        <div class="bg-white p-3 rounded-2xl border border-stone-200/80 flex gap-3 items-center">
+          <img :src="c.image" class="w-16 h-20 object-cover rounded-xl bg-stone-100">
+          <div class="flex-1 min-w-0">
+            <h3 class="text-xs font-bold text-stone-900 truncate" x-text="c.name"></h3>
+            <p class="text-[11px] text-stone-500 mt-0.5" x-text="c.variant"></p>
+            <p class="text-xs font-bold text-rose-950 mt-1" x-text="formatPrice(c.price * c.qty)"></p>
+          </div>
+          <div class="flex flex-col items-end gap-1.5">
+            <button @click="cart.splice(idx, 1); saveState()" class="text-[10px] text-stone-400 hover:text-red-600">Remove</button>
+            <div class="flex items-center gap-2 bg-stone-100 rounded-lg px-2 py-0.5 text-xs font-semibold">
+              <button @click="c.qty > 1 ? c.qty-- : cart.splice(idx,1); saveState()">-</button>
+              <span x-text="c.qty"></span>
+              <button @click="c.qty++; saveState()">+</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <div x-show="cart.length > 0" class="bg-white p-4 rounded-2xl border border-stone-200/80 space-y-3">
+      <div class="flex justify-between text-xs text-stone-600">
+        <span>Subtotal</span>
+        <span class="font-bold text-stone-900" x-text="formatPrice(cartTotal)"></span>
+      </div>
+      <input type="text" x-model="customerName" placeholder="Your Name & Delivery City" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+      <button @click="checkoutWhatsApp()" class="w-full bg-emerald-700 text-white text-xs font-semibold py-3 rounded-xl shadow-sm">
+        Place Order via WhatsApp
+      </button>
+    </div>
+  </main>
+
+  <!-- PRODUCT QUICK-VIEW / SIZE & CONDITION MODAL -->
+  <div x-show="modalItem" x-cloak class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end justify-center">
+    <div @click.away="modalItem = null" class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-4 animate-slide-up">
+      <template x-if="modalItem">
+        <div>
+          <div class="flex gap-3.5">
+            <img :src="resolveDriveImage(modalItem)" @error="$event.target.src = modalItem.fallbackImg" class="w-24 h-32 object-cover rounded-2xl bg-stone-100">
+            <div class="flex-1">
+              <span class="text-[10px] uppercase tracking-wider font-semibold text-rose-800" x-text="modalItem.category"></span>
+              <h3 class="text-base font-bold text-stone-900 mt-0.5" x-text="modalItem.name"></h3>
+              <p class="text-sm font-bold text-rose-950 mt-1" x-text="formatPrice(modalItem.price)"></p>
+              <p class="text-[11px] text-stone-500 mt-1" x-text="modalItem.description"></p>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label class="text-xs font-semibold text-stone-700 block mb-1.5">Select Option / Size</label>
+            <div class="flex flex-wrap gap-2">
+              <template x-for="opt in modalItem.options" :key="opt">
+                <button @click="selectedOption = opt"
+                  :class="selectedOption === opt ? 'bg-rose-950 text-white' : 'bg-stone-100 text-stone-700'"
+                  class="px-3 py-1.5 rounded-xl text-xs font-medium" x-text="opt">
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <div class="mt-5 flex gap-2">
+            <button @click="modalItem = null" class="w-1/3 py-3 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Close</button>
+            <button @click="addToCart(modalItem)" class="w-2/3 py-3 rounded-xl bg-rose-950 text-white text-xs font-semibold">Add to Bag</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div x-show="toastMsg" x-transition x-cloak class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs px-4 py-2.5 rounded-full shadow-lg" x-text="toastMsg"></div>
+
+  <!-- Fixed Bottom Mobile Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-2 flex justify-around items-center z-40">
+    <button @click="activeTab = 'shop'" :class="activeTab === 'shop' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span>Catalogue</span>
+    </button>
+    <button @click="activeTab = 'stitching'" :class="activeTab === 'stitching' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>
+      <span>Stitching</span>
+    </button>
+    <button @click="activeTab = 'drive'" :class="activeTab === 'drive' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+      <span>Drive Path</span>
+    </button>
+    <button @click="activeTab = 'cart'" :class="activeTab === 'cart' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px] relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+      <span>Bag (<span x-text="cartCount"></span>)</span>
+    </button>
+  </nav>
+
+  <script>
+    function zeecuseApp() {
+      return {
+        driveFolderUrl: 'https://drive.google.com/drive/folders/1MYrkL-SnWt06fYph100zCpDsIp0h6U47',
+        whatsappNumber: '919000000000',
+        currency: '₹',
+        activeTab: 'shop',
+        showSearch: false,
+        searchQuery: '',
+        selectedCategory: 'All',
+        categories: ['All', 'Mommy & Daughter', 'Custom Stitching', 'Preloved'],
+        modalItem: null,
+        selectedOption: '',
+        toastMsg: '',
+        customerName: '',
+        cart: [],
+        customForm: {
+          type: 'Mommy & Daughter Combo Set',
+          mommySize: '',
+          daughterSize: '',
+          notes: '',
+          driveRef: ''
+        },
+        newProduct: {
+          name: '',
+          category: 'Mommy & Daughter',
+          price: '',
+          driveUrl: '',
+          badge: 'New Arrival'
+        },
+        products: [
+          {
+            id: 1,
+            name: 'Blush Rose Chiffon Mommy & Daughter Twinning Set',
+            category: 'Mommy & Daughter',
+            badge: 'Twinning Set',
+            price: 3299,
+            driveUrl: '',
+            fallbackImg: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=600&q=80',
+            description: 'Matching breathable georgette tiered maxi dresses with soft cotton lining for mom and little girl.',
+            options: ['Mom S + Kid 2-3Y', 'Mom M + Kid 4-5Y', 'Mom L + Kid 6-7Y', 'Custom Size']
+          },
+          {
+            id: 2,
+            name: 'Ivory Hand-Embroidered Festive Combo',
+            category: 'Mommy & Daughter',
+            badge: 'Bestseller',
+            price: 4150,
+            driveUrl: '',
+            fallbackImg: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80',
+            description: 'Delicate floral threadwork with scalloped dupattas tailored for festive celebrations.',
+            options: ['Mom S + Kid 3-4Y', 'Mom M + Kid 5-6Y', 'Mom XL + Kid 7-8Y']
+          },
+          {
+            id: 3,
+            name: 'Bespoke Organza Party Gown (Made to Measure)',
+            category: 'Custom Stitching',
+            badge: 'Custom Stitch',
+            price: 2800,
+            driveUrl: '',
+            fallbackImg: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80',
+            description: 'Custom-stitched to your exact measurements within 5–7 working days.',
+            options: ['Provide Measurements', 'Mommy Only', 'Mommy + Daughter Pair']
+          },
+          {
+            id: 4,
+            name: 'Preloved Emerald Silk Anarkali Dress',
+            category: 'Preloved',
+            badge: 'Preloved • 9.5/10',
+            price: 1190,
+            driveUrl: '',
+            fallbackImg: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=600&q=80',
+            description: 'Worn once, steam-sanitized & quality checked by zeecuse. Size M (Bust 38 in).',
+            options: ['Size M (Single Piece)']
+          },
+          {
+            id: 5,
+            name: 'Preloved Pastel Floral Girls Couture Frock',
+            category: 'Preloved',
+            badge: 'Preloved • Like New',
+            price: 750,
+            driveUrl: '',
+            fallbackImg: 'https://images.unsplash.com/photo-1621452773781-0f992fd195dc?auto=format&fit=crop&w=600&q=80',
+            description: 'Soft satin-cotton lined party frock for 4–5 years. Dry-cleaned & ready to wear.',
+            options: ['Age 4-5 Yrs (Single Piece)']
+          },
+          {
+            id: 6,
+            name: 'Linen Co-ord Twinning Lounge Set',
+            category: 'Mommy & Daughter',
+            badge: 'Pure Linen',
+            price: 2599,
+            driveUrl: '',
+            fallbackImg: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80',
+            description: 'Everyday comfort matching co-ords in organic oatmeal linen.',
+            options: ['Mom S + Kid 2-3Y', 'Mom M + Kid 4-5Y', 'Mom L + Kid 6-7Y']
+          }
+        ],
+
+        init() {
+          const savedProducts = localStorage.getItem('zeecuse_products');
+          const savedCart = localStorage.getItem('zeecuse_cart');
+          if (savedProducts) this.products = JSON.parse(savedProducts);
+          if (savedCart) this.cart = JSON.parse(savedCart);
+        },
+
+        saveState() {
+          localStorage.setItem('zeecuse_products', JSON.stringify(this.products));
+          localStorage.setItem('zeecuse_cart', JSON.stringify(this.cart));
+        },
+
+        resolveDriveImage(item) {
+          if (!item.driveUrl) return item.fallbackImg;
+          const match = item.driveUrl.match(/[-\w]{25,}/);
+          if (match) {
+            return `https://lh3.googleusercontent.com/d/${match[0]}`;
+          }
+          return item.driveUrl;
+        },
+
+        get filteredProducts() {
+          return this.products.filter(p => {
+            const matchCat = this.selectedCategory === 'All' || p.category === this.selectedCategory;
+            const q = this.searchQuery.toLowerCase().trim();
+            const matchSearch = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+            return matchCat && matchSearch;
+          });
+        },
+
+        get cartCount() {
+          return this.cart.reduce((sum, i) => sum + i.qty, 0);
+        },
+
+        get cartTotal() {
+          return this.cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+        },
+
+        formatPrice(val) {
+          return `${this.currency}${Number(val).toLocaleString()}`;
+        },
+
+        openProductModal(item) {
+          this.modalItem = item;
+          this.selectedOption = item.options[0] || 'Standard';
+        },
+
+        addToCart(item) {
+          const img = this.resolveDriveImage(item);
+          const existing = this.cart.find(c => c.id === item.id && c.variant === this.selectedOption);
+          if (existing) {
+            existing.qty++;
+          } else {
+            this.cart.push({
+              id: item.id,
+              name: item.name,
+              price: Number(item.price),
+              variant: this.selectedOption,
+              image: img,
+              qty: 1
+            });
+          }
+          this.saveState();
+          this.modalItem = null;
+          this.notify('Added to zeecuse bag');
+        },
+
+        submitCustomOrder() {
+          this.cart.push({
+            id: Date.now(),
+            name: `Custom Stitch: ${this.customForm.type}`,
+            price: 2500,
+            variant: `Mom: ${this.customForm.mommySize} | Kid: ${this.customForm.daughterSize || 'N/A'}`,
+            image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80',
+            qty: 1
+          });
+          this.saveState();
+          this.customForm = { type: 'Mommy & Daughter Combo Set', mommySize: '', daughterSize: '', notes: '', driveRef: '' };
+          this.activeTab = 'cart';
+          this.notify('Custom stitching added to bag');
+        },
+
+        addDriveProduct() {
+          this.products.unshift({
+            id: Date.now(),
+            name: this.newProduct.name,
+            category: this.newProduct.category,
+            badge: this.newProduct.badge,
+            price: Number(this.newProduct.price),
+            driveUrl: this.newProduct.driveUrl,
+            fallbackImg: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=600&q=80',
+            description: 'Stored in zeecuse Google Drive Catalogue.',
+            options: ['Standard', 'Custom Fit']
+          });
+          this.saveState();
+          this.newProduct = { name: '', category: 'Mommy & Daughter', price: '', driveUrl: '', badge: 'New Arrival' };
+          this.activeTab = 'shop';
+          this.notify('Published from Google Drive');
+        },
+
+        checkoutWhatsApp() {
+          const lines = this.cart.map((c, i) => `${i + 1}. ${c.name} (${c.variant}) x${c.qty} - ${this.formatPrice(c.price * c.qty)}`);
+          const text = `Hello zeecuse! I'd like to place an order:\n\n${lines.join('\n')}\n\nTotal: ${this.formatPrice(this.cartTotal)}\nCustomer: ${this.customerName || 'Guest'}`;
+          window.open(`https://wa.me/${this.whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank');
+        },
+
+        notify(msg) {
+          this.toastMsg = msg;
+          setTimeout(() => { this.toastMsg = ''; }, 2500);
+        }
+      };
+    }
+  </script>
+</body>
+</html>
