@@ -28,228 +28,397 @@
   <!-- Top Header (Text-Only Brand Wordmark, No Logo) -->
   <header class="sticky top-0 z-30 bg-[#FAF8F6]/95 backdrop-blur-md border-b border-stone-200/80 px-4 py-3.5 flex items-center justify-between">
     <div>
-      <h1 class="brand-wordmark text-3xl font-bold lowercase text-rose-950 leading-none">zeecuse</h1>
-      <p class="text-[10px] uppercase tracking-[0.18em] text-stone-500 mt-0.5">Twinning • Bespoke • Preloved</p>
+      <button @click="navigatePublic('shop')" class="text-left">
+        <h1 class="brand-wordmark text-3xl font-bold lowercase text-rose-950 leading-none">zeecuse</h1>
+        <p class="text-[10px] uppercase tracking-[0.18em] text-stone-500 mt-0.5">Twinning • Bespoke • Preloved</p>
+      </button>
     </div>
     <div class="flex items-center gap-2">
-      <button @click="showSearch = !showSearch" class="p-2 rounded-full bg-white border border-stone-200 text-stone-700 active:scale-95 transition" aria-label="Search">
+      <button @click="navigateAdmin()"
+        :class="isAdminRoute ? 'bg-amber-500 text-stone-950 border-amber-500' : 'bg-white text-stone-700 border-stone-200'"
+        class="px-2.5 py-1.5 rounded-full border text-[11px] font-semibold active:scale-95 transition">
+        Admin
+      </button>
+      <button x-show="!isAdminRoute" @click="showSearch = !showSearch" class="p-2 rounded-full bg-white border border-stone-200 text-stone-700 active:scale-95 transition" aria-label="Search">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
       </button>
-      <button @click="activeTab = 'cart'" class="relative p-2 rounded-full bg-rose-950 text-white active:scale-95 transition" aria-label="Bag">
+      <button x-show="!isAdminRoute" @click="activeTab = 'cart'" class="relative p-2 rounded-full bg-rose-950 text-white active:scale-95 transition" aria-label="Bag">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
         <span x-show="cartCount > 0" x-text="cartCount" class="absolute -top-1 -right-1 bg-amber-500 text-stone-950 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center"></span>
       </button>
     </div>
   </header>
 
-  <!-- Expandable Search Bar -->
-  <div x-show="showSearch" x-transition class="px-4 py-2.5 bg-white border-b border-stone-200">
-    <input type="text" x-model="searchQuery" placeholder="Search mommy-daughter sets, gowns, preloved..."
-      class="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-rose-900/30">
-  </div>
-
-  <!-- TAB 1: CATALOGUE / SHOP -->
-  <main x-show="activeTab === 'shop'" class="px-4 pt-4 space-y-5">
-
-    <!-- Editorial Hero Banner -->
-    <section class="rounded-2xl bg-gradient-to-br from-rose-950 via-rose-900 to-stone-900 text-white p-5 relative overflow-hidden shadow-sm">
-      <span class="inline-block text-[10px] uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full mb-2">Curated Studio</span>
-      <h2 class="brand-wordmark text-2xl font-semibold leading-snug">Mommy & Daughter Twinning, Custom Tailored & Preloved</h2>
-      <p class="text-xs text-rose-100/85 mt-1.5 leading-relaxed">Handcrafted matching silhouettes, made-to-measure stitching, and quality-verified preloved dresses.</p>
-      <div class="mt-4 flex gap-2">
-        <button @click="activeTab = 'stitching'" class="bg-white text-rose-950 text-xs font-semibold px-3.5 py-2 rounded-xl active:scale-95 transition">Book Custom Stitching</button>
-        <button @click="selectedCategory = 'Preloved'" class="bg-white/15 text-white text-xs font-medium px-3.5 py-2 rounded-xl active:scale-95 transition">Shop Preloved</button>
-      </div>
-    </section>
-
-    <!-- Category Pills -->
-    <section class="flex gap-2 overflow-x-auto no-scrollbar py-1">
-      <template x-for="cat in categories" :key="cat">
-        <button
-          @click="selectedCategory = cat"
-          :class="selectedCategory === cat ? 'bg-rose-950 text-white shadow-sm' : 'bg-white text-stone-600 border border-stone-200'"
-          class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium transition"
-          x-text="cat">
-        </button>
-      </template>
-    </section>
-
-    <!-- Google Drive Path Banner -->
-    <div class="flex items-center justify-between bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2 text-[11px] text-amber-950">
-      <span class="truncate">Drive Storage: <strong>/zeecuse-catalog</strong></span>
-      <button @click="activeTab = 'drive'" class="font-semibold underline text-rose-900 shrink-0 ml-2">+ Link Image</button>
-    </div>
-
-    <!-- Product Grid -->
-    <section class="grid grid-cols-2 gap-3.5">
-      <template x-for="item in filteredProducts" :key="item.id">
-        <article class="bg-white rounded-2xl overflow-hidden border border-stone-200/70 shadow-sm flex flex-col">
-          <div class="relative aspect-[3/4] bg-stone-100 overflow-hidden" @click="openProductModal(item)">
-            <img :src="resolveDriveImage(item)" :alt="item.name"
-              @error="$event.target.src = item.fallbackImg"
-              class="w-full h-full object-cover transition duration-300 hover:scale-105" loading="lazy">
-            <span class="absolute top-2 left-2 text-[10px] font-semibold px-2 py-0.5 rounded-full backdrop-blur-md"
-              :class="{
-                'bg-rose-950/85 text-white': item.category === 'Mommy & Daughter',
-                'bg-amber-500/90 text-stone-950': item.category === 'Custom Stitching',
-                'bg-emerald-800/85 text-white': item.category === 'Preloved'
-              }"
-              x-text="item.badge">
-            </span>
-          </div>
-          <div class="p-3 flex-1 flex flex-col justify-between">
-            <div>
-              <p class="text-[10px] uppercase tracking-wider text-stone-400" x-text="item.category"></p>
-              <h3 class="text-xs font-semibold text-stone-900 mt-0.5 line-clamp-2" x-text="item.name"></h3>
-            </div>
-            <div class="mt-2.5 flex items-center justify-between">
-              <span class="text-sm font-bold text-rose-950" x-text="formatPrice(item.price)"></span>
-              <button @click="openProductModal(item)" class="text-[11px] font-semibold bg-stone-100 hover:bg-rose-950 hover:text-white text-stone-800 px-2.5 py-1 rounded-lg transition">
-                Select
-              </button>
-            </div>
-          </div>
-        </article>
-      </template>
-    </section>
-  </main>
-
-  <!-- TAB 2: CUSTOM STITCHING STUDIO -->
-  <main x-show="activeTab === 'stitching'" x-cloak class="px-4 pt-4 space-y-4">
-    <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm">
-      <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Custom Stitching Studio</h2>
-      <p class="text-xs text-stone-500 mt-1">Send your fabric preference, measurements, or Drive reference link for bespoke Mommy & Daughter outfits.</p>
-
-      <form @submit.prevent="submitCustomOrder()" class="mt-4 space-y-3 text-xs">
-        <div>
-          <label class="font-semibold text-stone-700 block mb-1">Outfit Type</label>
-          <select x-model="customForm.type" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-            <option>Mommy & Daughter Combo Set</option>
-            <option>Mommy Custom Gown / Dress</option>
-            <option>Daughter Party / Ethnic Frock</option>
-            <option>Bridal / Festive Handwork Blouse & Skirt</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
+  <!-- SEGREGATED /ADMIN VIEW -->
+  <section x-show="isAdminRoute" x-cloak class="px-4 pt-4 space-y-4">
+    <!-- Admin Login Gate -->
+    <template x-if="!adminAuthenticated">
+      <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
           <div>
-            <label class="font-semibold text-stone-700 block mb-1">Mommy Size / Bust-Waist</label>
-            <input type="text" x-model="customForm.mommySize" placeholder="e.g. M or 36-30 in" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+            <span class="text-[10px] uppercase tracking-widest font-semibold text-rose-900 bg-rose-50 px-2.5 py-0.5 rounded-full">/admin Portal</span>
+            <h2 class="brand-wordmark text-2xl font-bold text-rose-950 mt-1">Admin Sign In</h2>
+          </div>
+          <button @click="navigatePublic('shop')" class="text-xs font-semibold text-stone-500 hover:text-stone-800">← Store</button>
+        </div>
+        <p class="text-xs text-stone-500">Credentials are verified against the <strong>zeecuse_admins</strong> Firestore collection.</p>
+
+        <form @submit.prevent="loginAdmin()" class="space-y-3 text-xs">
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Username</label>
+            <input type="text" x-model="adminLogin.username" placeholder="Enter username" required
+              class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
           </div>
           <div>
-            <label class="font-semibold text-stone-700 block mb-1">Daughter Age / Length</label>
-            <input type="text" x-model="customForm.daughterSize" placeholder="e.g. 4 Yrs / 26 in" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+            <label class="font-semibold text-stone-700 block mb-1">Password</label>
+            <input type="password" x-model="adminLogin.password" placeholder="Enter password" required
+              class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
           </div>
-        </div>
-
-        <div>
-          <label class="font-semibold text-stone-700 block mb-1">Fabric & Color Notes</label>
-          <textarea x-model="customForm.notes" rows="2" placeholder="Organza, linen, silk cotton, sleeve style, lace details..." required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2"></textarea>
-        </div>
-
-        <div>
-          <label class="font-semibold text-stone-700 block mb-1">Design Reference (Google Drive Image Link)</label>
-          <input type="url" x-model="customForm.driveRef" placeholder="https://drive.google.com/file/d/..." class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-        </div>
-
-        <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl shadow-sm active:scale-98 transition">
-          Add Custom Stitching Request to Bag
-        </button>
-      </form>
-    </div>
-  </main>
-
-  <!-- TAB 3: GOOGLE DRIVE CATALOGUE MANAGER -->
-  <main x-show="activeTab === 'drive'" x-cloak class="px-4 pt-4 space-y-4">
-    <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Drive Catalogue Sync</h2>
-        <a href="https://drive.google.com/drive/folders/1MYrkL-SnWt06fYph100zCpDsIp0h6U47" target="_blank"
-          class="text-xs font-semibold bg-rose-50 text-rose-900 px-3 py-1.5 rounded-lg border border-rose-200">
-          Open Drive Folder ↗
-        </a>
-      </div>
-      <p class="text-xs text-stone-600 leading-relaxed">
-        Upload dress photos to your <strong>zeecuse-catalog</strong> Google Drive folder, set sharing to <em>Anyone with the link</em>, and paste the link below to publish instantly to your mobile catalogue.
-      </p>
-
-      <form @submit.prevent="addDriveProduct()" class="space-y-3 text-xs pt-1">
-        <div>
-          <label class="font-semibold text-stone-700 block mb-1">Dress / Item Title</label>
-          <input type="text" x-model="newProduct.name" placeholder="e.g. Pastel Peach Organza Twinning Set" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="font-semibold text-stone-700 block mb-1">Category</label>
-            <select x-model="newProduct.category" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-              <option>Mommy & Daughter</option>
-              <option>Custom Stitching</option>
-              <option>Preloved</option>
-            </select>
-          </div>
-          <div>
-            <label class="font-semibold text-stone-700 block mb-1">Price (INR / OMR)</label>
-            <input type="number" step="0.01" x-model="newProduct.price" placeholder="2499" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-          </div>
-        </div>
-        <div>
-          <label class="font-semibold text-stone-700 block mb-1">Google Drive Image Share Link or File Key</label>
-          <input type="text" x-model="newProduct.driveUrl" placeholder="https://drive.google.com/file/d/YOUR_FILE_KEY/view" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-        </div>
-        <div>
-          <label class="font-semibold text-stone-700 block mb-1">Condition / Fabric Tag</label>
-          <input type="text" x-model="newProduct.badge" placeholder="e.g. Like New • Pure Linen" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-        </div>
-        <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl">
-          Publish to zeecuse Catalogue
-        </button>
-      </form>
-    </div>
-  </main>
-
-  <!-- TAB 4: SHOPPING BAG & WHATSAPP CHECKOUT -->
-  <main x-show="activeTab === 'cart'" x-cloak class="px-4 pt-4 space-y-4">
-    <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Your Shopping Bag</h2>
-
-    <template x-if="cart.length === 0">
-      <div class="bg-white rounded-2xl p-8 text-center border border-stone-200/80">
-        <p class="text-sm font-medium text-stone-600">Your zeecuse bag is empty.</p>
-        <button @click="activeTab = 'shop'" class="mt-3 text-xs font-semibold bg-rose-950 text-white px-4 py-2 rounded-xl">Browse Dresses</button>
+          <p x-show="adminLoginError" x-text="adminLoginError" class="text-xs font-medium text-red-600"></p>
+          <button type="submit" :disabled="adminLoggingIn"
+            class="w-full bg-rose-950 disabled:opacity-60 text-white font-semibold py-3 rounded-xl shadow-sm active:scale-98 transition">
+            <span x-text="adminLoggingIn ? 'Checking Firestore...' : 'Sign In to /admin'"></span>
+          </button>
+        </form>
       </div>
     </template>
 
-    <div class="space-y-2.5">
-      <template x-for="(c, idx) in cart" :key="idx">
-        <div class="bg-white p-3 rounded-2xl border border-stone-200/80 flex gap-3 items-center">
-          <img :src="c.image" class="w-16 h-20 object-cover rounded-xl bg-stone-100">
-          <div class="flex-1 min-w-0">
-            <h3 class="text-xs font-bold text-stone-900 truncate" x-text="c.name"></h3>
-            <p class="text-[11px] text-stone-500 mt-0.5" x-text="c.variant"></p>
-            <p class="text-xs font-bold text-rose-950 mt-1" x-text="formatPrice(c.price * c.qty)"></p>
+    <!-- Authenticated Admin Dashboard -->
+    <template x-if="adminAuthenticated">
+      <div class="space-y-4">
+        <div class="bg-rose-950 text-white rounded-2xl p-4 flex items-center justify-between shadow-sm">
+          <div>
+            <p class="text-[10px] uppercase tracking-widest text-rose-200">/admin • Authenticated</p>
+            <h2 class="brand-wordmark text-2xl font-bold leading-tight">Catalogue Admin</h2>
           </div>
-          <div class="flex flex-col items-end gap-1.5">
-            <button @click="removeCartItem(idx)" class="text-[10px] text-stone-400 hover:text-red-600">Remove</button>
-            <div class="flex items-center gap-2 bg-stone-100 rounded-lg px-2 py-0.5 text-xs font-semibold">
-              <button @click="decrementCartItem(idx)">-</button>
-              <span x-text="c.qty"></span>
-              <button @click="incrementCartItem(idx)">+</button>
-            </div>
+          <div class="flex gap-2">
+            <button @click="navigatePublic('shop')" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl font-medium">Store</button>
+            <button @click="logoutAdmin()" class="text-xs bg-amber-500 text-stone-950 px-3 py-1.5 rounded-xl font-semibold">Logout</button>
           </div>
         </div>
-      </template>
+
+        <!-- Add New Item Form -->
+        <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-stone-900">Add New Item</h3>
+            <a :href="driveFolderUrl" target="_blank" class="text-[11px] font-semibold text-rose-900 underline">Drive Folder ↗</a>
+          </div>
+
+          <form @submit.prevent="addDriveProduct()" class="space-y-3 text-xs">
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Item Name</label>
+              <input type="text" x-model="newProduct.name" placeholder="e.g. Blush Organza Twinning Set" required
+                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Category</label>
+                <select x-model="newProduct.category" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+                  <option>Mommy & Daughter</option>
+                  <option>Custom Stitching</option>
+                  <option>Preloved</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Price</label>
+                <input type="number" step="0.01" x-model="newProduct.price" placeholder="2499" required
+                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+              </div>
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Google Drive Image Link or File ID</label>
+              <input type="text" x-model="newProduct.driveUrl" placeholder="https://drive.google.com/file/d/FILE_ID/view" required
+                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Badge / Tag</label>
+              <input type="text" x-model="newProduct.badge" placeholder="e.g. New Arrival" required
+                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+            </div>
+            <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl">
+              + Add Item to Firestore
+            </button>
+          </form>
+        </div>
+
+        <!-- Edit or Delete Existing Items -->
+        <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-stone-900">Manage Existing Items (Drive URL, Price & Delete)</h3>
+
+          <div class="space-y-3">
+            <template x-for="item in products" :key="item.id">
+              <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 space-y-2.5 text-xs">
+                <div class="flex items-center gap-3">
+                  <img :src="resolveDriveImage(item)" @error="$event.target.src = item.fallbackImg"
+                    class="w-12 h-16 object-cover rounded-lg bg-stone-200 shrink-0">
+                  <div class="min-w-0 flex-1">
+                    <p class="font-bold text-stone-900 truncate" x-text="item.name"></p>
+                    <p class="text-[10px] text-stone-500" x-text="item.category"></p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="col-span-1">
+                    <label class="text-[10px] font-semibold text-stone-600 block mb-1">Price</label>
+                    <input type="number" step="0.01" x-model.number="item.price"
+                      class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-2 text-xs">
+                  </div>
+                  <div class="col-span-2">
+                    <label class="text-[10px] font-semibold text-stone-600 block mb-1">Google Drive URL</label>
+                    <input type="text" x-model="item.driveUrl" placeholder="https://drive.google.com/file/d/..."
+                      class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-2 text-xs">
+                  </div>
+                </div>
+
+                <div class="flex gap-2">
+                  <button @click="updateProductDriveAndPrice(item)"
+                    class="flex-1 bg-stone-900 hover:bg-rose-950 text-white font-semibold py-2 rounded-lg transition text-xs">
+                    Save Price & Drive Link
+                  </button>
+                  <button @click="deleteProductItem(item)"
+                    class="px-3 bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-semibold py-2 rounded-lg transition text-xs">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </template>
+  </section>
+
+  <!-- PUBLIC STOREFRONT WRAPPER -->
+  <div x-show="!isAdminRoute">
+    <!-- Expandable Search Bar -->
+    <div x-show="showSearch" x-transition class="px-4 py-2.5 bg-white border-b border-stone-200">
+      <input type="text" x-model="searchQuery" placeholder="Search mommy-daughter sets, gowns, preloved..."
+        class="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-rose-900/30">
     </div>
 
-    <div x-show="cart.length > 0" class="bg-white p-4 rounded-2xl border border-stone-200/80 space-y-3">
-      <div class="flex justify-between text-xs text-stone-600">
-        <span>Subtotal</span>
-        <span class="font-bold text-stone-900" x-text="formatPrice(cartTotal)"></span>
+    <!-- TAB 1: CATALOGUE / SHOP -->
+    <main x-show="activeTab === 'shop'" class="px-4 pt-4 space-y-5">
+
+      <!-- Editorial Hero Banner -->
+      <section class="rounded-2xl bg-gradient-to-br from-rose-950 via-rose-900 to-stone-900 text-white p-5 relative overflow-hidden shadow-sm">
+        <span class="inline-block text-[10px] uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full mb-2">Curated Studio</span>
+        <h2 class="brand-wordmark text-2xl font-semibold leading-snug">Mommy & Daughter Twinning, Custom Tailored & Preloved</h2>
+        <p class="text-xs text-rose-100/85 mt-1.5 leading-relaxed">Handcrafted matching silhouettes, made-to-measure stitching, and quality-verified preloved dresses.</p>
+        <div class="mt-4 flex gap-2">
+          <button @click="activeTab = 'stitching'" class="bg-white text-rose-950 text-xs font-semibold px-3.5 py-2 rounded-xl active:scale-95 transition">Book Custom Stitching</button>
+          <button @click="selectedCategory = 'Preloved'" class="bg-white/15 text-white text-xs font-medium px-3.5 py-2 rounded-xl active:scale-95 transition">Shop Preloved</button>
+        </div>
+      </section>
+
+      <!-- Category Pills -->
+      <section class="flex gap-2 overflow-x-auto no-scrollbar py-1">
+        <template x-for="cat in categories" :key="cat">
+          <button
+            @click="selectedCategory = cat"
+            :class="selectedCategory === cat ? 'bg-rose-950 text-white shadow-sm' : 'bg-white text-stone-600 border border-stone-200'"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium transition"
+            x-text="cat">
+          </button>
+        </template>
+      </section>
+
+      <!-- Google Drive Path Banner -->
+      <div class="flex items-center justify-between bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2 text-[11px] text-amber-950">
+        <span class="truncate">Drive Storage: <strong>/zeecuse-catalog</strong></span>
+        <button @click="activeTab = 'drive'" class="font-semibold underline text-rose-900 shrink-0 ml-2">+ Link Image</button>
       </div>
-      <input type="text" x-model="customerName" placeholder="Your Name & Delivery City" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-      <button @click="checkoutWhatsApp()" class="w-full bg-emerald-700 text-white text-xs font-semibold py-3 rounded-xl shadow-sm">
-        Place Order via WhatsApp
+
+      <!-- Product Grid -->
+      <section class="grid grid-cols-2 gap-3.5">
+        <template x-for="item in filteredProducts" :key="item.id">
+          <article class="bg-white rounded-2xl overflow-hidden border border-stone-200/70 shadow-sm flex flex-col">
+            <div class="relative aspect-[3/4] bg-stone-100 overflow-hidden" @click="openProductModal(item)">
+              <img :src="resolveDriveImage(item)" :alt="item.name"
+                @error="$event.target.src = item.fallbackImg"
+                class="w-full h-full object-cover transition duration-300 hover:scale-105" loading="lazy">
+              <span class="absolute top-2 left-2 text-[10px] font-semibold px-2 py-0.5 rounded-full backdrop-blur-md"
+                :class="{
+                  'bg-rose-950/85 text-white': item.category === 'Mommy & Daughter',
+                  'bg-amber-500/90 text-stone-950': item.category === 'Custom Stitching',
+                  'bg-emerald-800/85 text-white': item.category === 'Preloved'
+                }"
+                x-text="item.badge">
+              </span>
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-stone-400" x-text="item.category"></p>
+                <h3 class="text-xs font-semibold text-stone-900 mt-0.5 line-clamp-2" x-text="item.name"></h3>
+              </div>
+              <div class="mt-2.5 flex items-center justify-between">
+                <span class="text-sm font-bold text-rose-950" x-text="formatPrice(item.price)"></span>
+                <button @click="openProductModal(item)" class="text-[11px] font-semibold bg-stone-100 hover:bg-rose-950 hover:text-white text-stone-800 px-2.5 py-1 rounded-lg transition">
+                  Select
+                </button>
+              </div>
+            </div>
+          </article>
+        </template>
+      </section>
+    </main>
+
+    <!-- TAB 2: CUSTOM STITCHING STUDIO -->
+    <main x-show="activeTab === 'stitching'" x-cloak class="px-4 pt-4 space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm">
+        <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Custom Stitching Studio</h2>
+        <p class="text-xs text-stone-500 mt-1">Send your fabric preference, measurements, or Drive reference link for bespoke Mommy & Daughter outfits.</p>
+
+        <form @submit.prevent="submitCustomOrder()" class="mt-4 space-y-3 text-xs">
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Outfit Type</label>
+            <select x-model="customForm.type" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+              <option>Mommy & Daughter Combo Set</option>
+              <option>Mommy Custom Gown / Dress</option>
+              <option>Daughter Party / Ethnic Frock</option>
+              <option>Bridal / Festive Handwork Blouse & Skirt</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Mommy Size / Bust-Waist</label>
+              <input type="text" x-model="customForm.mommySize" placeholder="e.g. M or 36-30 in" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Daughter Age / Length</label>
+              <input type="text" x-model="customForm.daughterSize" placeholder="e.g. 4 Yrs / 26 in" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+            </div>
+          </div>
+
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Fabric & Color Notes</label>
+            <textarea x-model="customForm.notes" rows="2" placeholder="Organza, linen, silk cotton, sleeve style, lace details..." required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2"></textarea>
+          </div>
+
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Design Reference (Google Drive Image Link)</label>
+            <input type="url" x-model="customForm.driveRef" placeholder="https://drive.google.com/file/d/..." class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+          </div>
+
+          <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl shadow-sm active:scale-98 transition">
+            Add Custom Stitching Request to Bag
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- TAB 3: GOOGLE DRIVE CATALOGUE MANAGER -->
+    <main x-show="activeTab === 'drive'" x-cloak class="px-4 pt-4 space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Drive Catalogue Sync</h2>
+          <a href="https://drive.google.com/drive/folders/1MYrkL-SnWt06fYph100zCpDsIp0h6U47" target="_blank"
+            class="text-xs font-semibold bg-rose-50 text-rose-900 px-3 py-1.5 rounded-lg border border-rose-200">
+            Open Drive Folder ↗
+          </a>
+        </div>
+        <p class="text-xs text-stone-600 leading-relaxed">
+          Upload dress photos to your <strong>zeecuse-catalog</strong> Google Drive folder, set sharing to <em>Anyone with the link</em>, and paste the link below to publish instantly to your mobile catalogue.
+        </p>
+
+        <form @submit.prevent="addDriveProduct()" class="space-y-3 text-xs pt-1">
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Dress / Item Title</label>
+            <input type="text" x-model="newProduct.name" placeholder="e.g. Pastel Peach Organza Twinning Set" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Category</label>
+              <select x-model="newProduct.category" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+                <option>Mommy & Daughter</option>
+                <option>Custom Stitching</option>
+                <option>Preloved</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Price (INR / OMR)</label>
+              <input type="number" step="0.01" x-model="newProduct.price" placeholder="2499" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+            </div>
+          </div>
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Google Drive Image Share Link or File Key</label>
+            <input type="text" x-model="newProduct.driveUrl" placeholder="https://drive.google.com/file/d/YOUR_FILE_KEY/view" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+          </div>
+          <div>
+            <label class="font-semibold text-stone-700 block mb-1">Condition / Fabric Tag</label>
+            <input type="text" x-model="newProduct.badge" placeholder="e.g. Like New • Pure Linen" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+          </div>
+          <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl">
+            Publish to zeecuse Catalogue
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- TAB 4: SHOPPING BAG & WHATSAPP CHECKOUT -->
+    <main x-show="activeTab === 'cart'" x-cloak class="px-4 pt-4 space-y-4">
+      <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Your Shopping Bag</h2>
+
+      <template x-if="cart.length === 0">
+        <div class="bg-white rounded-2xl p-8 text-center border border-stone-200/80">
+          <p class="text-sm font-medium text-stone-600">Your zeecuse bag is empty.</p>
+          <button @click="activeTab = 'shop'" class="mt-3 text-xs font-semibold bg-rose-950 text-white px-4 py-2 rounded-xl">Browse Dresses</button>
+        </div>
+      </template>
+
+      <div class="space-y-2.5">
+        <template x-for="(c, idx) in cart" :key="idx">
+          <div class="bg-white p-3 rounded-2xl border border-stone-200/80 flex gap-3 items-center">
+            <img :src="c.image" class="w-16 h-20 object-cover rounded-xl bg-stone-100">
+            <div class="flex-1 min-w-0">
+              <h3 class="text-xs font-bold text-stone-900 truncate" x-text="c.name"></h3>
+              <p class="text-[11px] text-stone-500 mt-0.5" x-text="c.variant"></p>
+              <p class="text-xs font-bold text-rose-950 mt-1" x-text="formatPrice(c.price * c.qty)"></p>
+            </div>
+            <div class="flex flex-col items-end gap-1.5">
+              <button @click="removeCartItem(idx)" class="text-[10px] text-stone-400 hover:text-red-600">Remove</button>
+              <div class="flex items-center gap-2 bg-stone-100 rounded-lg px-2 py-0.5 text-xs font-semibold">
+                <button @click="decrementCartItem(idx)">-</button>
+                <span x-text="c.qty"></span>
+                <button @click="incrementCartItem(idx)">+</button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div x-show="cart.length > 0" class="bg-white p-4 rounded-2xl border border-stone-200/80 space-y-3">
+        <div class="flex justify-between text-xs text-stone-600">
+          <span>Subtotal</span>
+          <span class="font-bold text-stone-900" x-text="formatPrice(cartTotal)"></span>
+        </div>
+        <input type="text" x-model="customerName" placeholder="Your Name & Delivery City" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+        <button @click="checkoutWhatsApp()" class="w-full bg-emerald-700 text-white text-xs font-semibold py-3 rounded-xl shadow-sm">
+          Place Order via WhatsApp
+        </button>
+      </div>
+    </main>
+
+    <!-- Fixed Bottom Mobile Navigation (Public Only) -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-2 flex justify-around items-center z-40">
+      <button @click="activeTab = 'shop'" :class="activeTab === 'shop' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Catalogue</span>
       </button>
-    </div>
-  </main>
+      <button @click="activeTab = 'stitching'" :class="activeTab === 'stitching' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>
+        <span>Stitching</span>
+      </button>
+      <button @click="activeTab = 'drive'" :class="activeTab === 'drive' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+        <span>Drive Path</span>
+      </button>
+      <button @click="activeTab = 'cart'" :class="activeTab === 'cart' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px] relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <span>Bag (<span x-text="cartCount"></span>)</span>
+      </button>
+    </nav>
+  </div>
 
   <!-- PRODUCT QUICK-VIEW / SIZE & CONDITION MODAL -->
   <div x-show="modalItem" x-cloak class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end justify-center">
@@ -289,26 +458,6 @@
 
   <!-- Toast Notification -->
   <div x-show="toastMsg" x-transition x-cloak class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs px-4 py-2.5 rounded-full shadow-lg" x-text="toastMsg"></div>
-
-  <!-- Fixed Bottom Mobile Navigation -->
-  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-2 flex justify-around items-center z-40">
-    <button @click="activeTab = 'shop'" :class="activeTab === 'shop' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-      <span>Catalogue</span>
-    </button>
-    <button @click="activeTab = 'stitching'" :class="activeTab === 'stitching' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>
-      <span>Stitching</span>
-    </button>
-    <button @click="activeTab = 'drive'" :class="activeTab === 'drive' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-      <span>Drive Path</span>
-    </button>
-    <button @click="activeTab = 'cart'" :class="activeTab === 'cart' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px] relative">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-      <span>Bag (<span x-text="cartCount"></span>)</span>
-    </button>
-  </nav>
 
   <script>
     const DEFAULT_ZEECUSE_PRODUCTS = [
@@ -386,6 +535,14 @@
         whatsappNumber: '919000000000',
         currency: '₹',
         activeTab: 'shop',
+        isAdminRoute: false,
+        adminAuthenticated: false,
+        adminLoggingIn: false,
+        adminLoginError: '',
+        adminLogin: {
+          username: '',
+          password: ''
+        },
         showSearch: false,
         searchQuery: '',
         selectedCategory: 'All',
@@ -411,7 +568,62 @@
           badge: 'New Arrival'
         },
 
+        syncRoute() {
+          const hash = window.location.hash.replace(/^#/, '');
+          const path = window.location.pathname.replace(/\/+$/, '');
+          this.isAdminRoute = hash === '/admin' || hash === 'admin' || path.endsWith('/admin');
+        },
+
+        navigateAdmin() {
+          window.location.hash = '/admin';
+          this.syncRoute();
+        },
+
+        navigatePublic(tab = 'shop') {
+          this.activeTab = tab;
+          if (window.location.hash === '#/admin' || window.location.hash === '#admin') {
+            window.location.hash = '';
+          }
+          this.syncRoute();
+        },
+
+        async loginAdmin() {
+          this.adminLoggingIn = true;
+          this.adminLoginError = '';
+          try {
+            if (!window.__zeecuseVerifyAdmin) {
+              this.adminLoginError = 'Firestore service not ready yet. Please try again.';
+              return;
+            }
+            const ok = await window.__zeecuseVerifyAdmin(
+              this.adminLogin.username.trim(),
+              this.adminLogin.password
+            );
+            if (ok) {
+              this.adminAuthenticated = true;
+              this.adminLogin.password = '';
+              this.notify('Signed in to /admin');
+            } else {
+              this.adminLoginError = 'Invalid username or password.';
+            }
+          } catch (err) {
+            console.error('Admin login error:', err);
+            this.adminLoginError = 'Unable to verify credentials.';
+          } finally {
+            this.adminLoggingIn = false;
+          }
+        },
+
+        logoutAdmin() {
+          this.adminAuthenticated = false;
+          this.adminLogin = { username: '', password: '' };
+          this.notify('Signed out of /admin');
+        },
+
         async init() {
+          this.syncRoute();
+          window.addEventListener('hashchange', () => this.syncRoute());
+
           if (window.__zeecuseFirestoreReady) {
             await window.__zeecuseFirestoreReady(this);
           } else {
@@ -548,8 +760,33 @@
             await window.__zeecuseSaveProduct(createdProduct);
           }
           this.newProduct = { name: '', category: 'Mommy & Daughter', price: '', driveUrl: '', badge: 'New Arrival' };
-          this.activeTab = 'shop';
-          this.notify('Published from Google Drive');
+          if (!this.isAdminRoute) {
+            this.activeTab = 'shop';
+          }
+          this.notify('Item added to Firestore');
+        },
+
+        async updateProductDriveAndPrice(item) {
+          const updated = {
+            ...item,
+            price: Number(item.price),
+            driveUrl: this.toDriveLinkOnly(item.driveUrl)
+          };
+          item.price = updated.price;
+          item.driveUrl = updated.driveUrl;
+          if (window.__zeecuseUpdateDriveAndPrice) {
+            await window.__zeecuseUpdateDriveAndPrice(updated);
+          }
+          this.notify('Updated Drive URL & price');
+        },
+
+        async deleteProductItem(item) {
+          if (!confirm(`Delete "${item.name}" from the catalogue?`)) return;
+          this.products = this.products.filter(p => String(p.id) !== String(item.id));
+          if (window.__zeecuseDeleteProduct) {
+            await window.__zeecuseDeleteProduct(item.id);
+          }
+          this.notify('Item deleted');
         },
 
         checkoutWhatsApp() {
@@ -574,6 +811,10 @@
       doc,
       getDocs,
       setDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
       onSnapshot
     } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
@@ -591,7 +832,18 @@
     const db = getFirestore(app);
 
     const PRODUCTS_COLLECTION = 'zeecuse_products';
+    const ADMINS_COLLECTION = 'zeecuse_admins';
     const CART_DOC_REF = doc(db, 'zeecuse_state', 'cart');
+
+    window.__zeecuseVerifyAdmin = async function (username, password) {
+      const q = query(
+        collection(db, ADMINS_COLLECTION),
+        where('username', '==', username),
+        where('password', '==', password)
+      );
+      const snap = await getDocs(q);
+      return !snap.empty;
+    };
 
     window.__zeecuseSaveProduct = async function (product) {
       try {
@@ -601,6 +853,25 @@
         });
       } catch (err) {
         console.error('Firestore product save error:', err);
+      }
+    };
+
+    window.__zeecuseUpdateDriveAndPrice = async function (product) {
+      try {
+        await updateDoc(doc(db, PRODUCTS_COLLECTION, String(product.id)), {
+          price: Number(product.price),
+          driveUrl: product.driveUrl || ''
+        });
+      } catch (err) {
+        console.error('Firestore product update error:', err);
+      }
+    };
+
+    window.__zeecuseDeleteProduct = async function (productId) {
+      try {
+        await deleteDoc(doc(db, PRODUCTS_COLLECTION, String(productId)));
+      } catch (err) {
+        console.error('Firestore product delete error:', err);
       }
     };
 
@@ -633,14 +904,12 @@
 
       try {
         onSnapshot(collection(db, PRODUCTS_COLLECTION), (snapshot) => {
-          if (!snapshot.empty) {
-            const items = snapshot.docs.map((d) => ({
-              ...d.data(),
-              driveUrl: appState.toDriveLinkOnly(d.data().driveUrl)
-            }));
-            items.sort((a, b) => Number(b.id) - Number(a.id));
-            appState.products = items;
-          }
+          const items = snapshot.docs.map((d) => ({
+            ...d.data(),
+            driveUrl: appState.toDriveLinkOnly(d.data().driveUrl)
+          }));
+          items.sort((a, b) => Number(b.id) - Number(a.id));
+          appState.products = items;
         });
 
         onSnapshot(CART_DOC_REF, (docSnap) => {
