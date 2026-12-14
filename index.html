@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>zeecuse — Mommy & Daughter, Custom Stitching & Preloved</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -229,11 +228,11 @@
             <p class="text-xs font-bold text-rose-950 mt-1" x-text="formatPrice(c.price * c.qty)"></p>
           </div>
           <div class="flex flex-col items-end gap-1.5">
-            <button @click="cart.splice(idx, 1); saveState()" class="text-[10px] text-stone-400 hover:text-red-600">Remove</button>
+            <button @click="removeCartItem(idx)" class="text-[10px] text-stone-400 hover:text-red-600">Remove</button>
             <div class="flex items-center gap-2 bg-stone-100 rounded-lg px-2 py-0.5 text-xs font-semibold">
-              <button @click="c.qty > 1 ? c.qty-- : cart.splice(idx,1); saveState()">-</button>
+              <button @click="decrementCartItem(idx)">-</button>
               <span x-text="c.qty"></span>
-              <button @click="c.qty++; saveState()">+</button>
+              <button @click="incrementCartItem(idx)">+</button>
             </div>
           </div>
         </div>
@@ -312,6 +311,75 @@
   </nav>
 
   <script>
+    const DEFAULT_ZEECUSE_PRODUCTS = [
+      {
+        id: 1,
+        name: 'Blush Rose Chiffon Mommy & Daughter Twinning Set',
+        category: 'Mommy & Daughter',
+        badge: 'Twinning Set',
+        price: 3299,
+        driveUrl: '',
+        fallbackImg: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=600&q=80',
+        description: 'Matching breathable georgette tiered maxi dresses with soft cotton lining for mom and little girl.',
+        options: ['Mom S + Kid 2-3Y', 'Mom M + Kid 4-5Y', 'Mom L + Kid 6-7Y', 'Custom Size']
+      },
+      {
+        id: 2,
+        name: 'Ivory Hand-Embroidered Festive Combo',
+        category: 'Mommy & Daughter',
+        badge: 'Bestseller',
+        price: 4150,
+        driveUrl: '',
+        fallbackImg: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80',
+        description: 'Delicate floral threadwork with scalloped dupattas tailored for festive celebrations.',
+        options: ['Mom S + Kid 3-4Y', 'Mom M + Kid 5-6Y', 'Mom XL + Kid 7-8Y']
+      },
+      {
+        id: 3,
+        name: 'Bespoke Organza Party Gown (Made to Measure)',
+        category: 'Custom Stitching',
+        badge: 'Custom Stitch',
+        price: 2800,
+        driveUrl: '',
+        fallbackImg: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80',
+        description: 'Custom-stitched to your exact measurements within 5–7 working days.',
+        options: ['Provide Measurements', 'Mommy Only', 'Mommy + Daughter Pair']
+      },
+      {
+        id: 4,
+        name: 'Preloved Emerald Silk Anarkali Dress',
+        category: 'Preloved',
+        badge: 'Preloved • 9.5/10',
+        price: 1190,
+        driveUrl: '',
+        fallbackImg: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=600&q=80',
+        description: 'Worn once, steam-sanitized & quality checked by zeecuse. Size M (Bust 38 in).',
+        options: ['Size M (Single Piece)']
+      },
+      {
+        id: 5,
+        name: 'Preloved Pastel Floral Girls Couture Frock',
+        category: 'Preloved',
+        badge: 'Preloved • Like New',
+        price: 750,
+        driveUrl: '',
+        fallbackImg: 'https://images.unsplash.com/photo-1621452773781-0f992fd195dc?auto=format&fit=crop&w=600&q=80',
+        description: 'Soft satin-cotton lined party frock for 4–5 years. Dry-cleaned & ready to wear.',
+        options: ['Age 4-5 Yrs (Single Piece)']
+      },
+      {
+        id: 6,
+        name: 'Linen Co-ord Twinning Lounge Set',
+        category: 'Mommy & Daughter',
+        badge: 'Pure Linen',
+        price: 2599,
+        driveUrl: '',
+        fallbackImg: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80',
+        description: 'Everyday comfort matching co-ords in organic oatmeal linen.',
+        options: ['Mom S + Kid 2-3Y', 'Mom M + Kid 4-5Y', 'Mom L + Kid 6-7Y']
+      }
+    ];
+
     function zeecuseApp() {
       return {
         driveFolderUrl: 'https://drive.google.com/drive/folders/1MYrkL-SnWt06fYph100zCpDsIp0h6U47',
@@ -327,6 +395,7 @@
         toastMsg: '',
         customerName: '',
         cart: [],
+        products: [...DEFAULT_ZEECUSE_PRODUCTS],
         customForm: {
           type: 'Mommy & Daughter Combo Set',
           mommySize: '',
@@ -341,94 +410,38 @@
           driveUrl: '',
           badge: 'New Arrival'
         },
-        products: [
-          {
-            id: 1,
-            name: 'Blush Rose Chiffon Mommy & Daughter Twinning Set',
-            category: 'Mommy & Daughter',
-            badge: 'Twinning Set',
-            price: 3299,
-            driveUrl: '',
-            fallbackImg: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=600&q=80',
-            description: 'Matching breathable georgette tiered maxi dresses with soft cotton lining for mom and little girl.',
-            options: ['Mom S + Kid 2-3Y', 'Mom M + Kid 4-5Y', 'Mom L + Kid 6-7Y', 'Custom Size']
-          },
-          {
-            id: 2,
-            name: 'Ivory Hand-Embroidered Festive Combo',
-            category: 'Mommy & Daughter',
-            badge: 'Bestseller',
-            price: 4150,
-            driveUrl: '',
-            fallbackImg: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80',
-            description: 'Delicate floral threadwork with scalloped dupattas tailored for festive celebrations.',
-            options: ['Mom S + Kid 3-4Y', 'Mom M + Kid 5-6Y', 'Mom XL + Kid 7-8Y']
-          },
-          {
-            id: 3,
-            name: 'Bespoke Organza Party Gown (Made to Measure)',
-            category: 'Custom Stitching',
-            badge: 'Custom Stitch',
-            price: 2800,
-            driveUrl: '',
-            fallbackImg: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80',
-            description: 'Custom-stitched to your exact measurements within 5–7 working days.',
-            options: ['Provide Measurements', 'Mommy Only', 'Mommy + Daughter Pair']
-          },
-          {
-            id: 4,
-            name: 'Preloved Emerald Silk Anarkali Dress',
-            category: 'Preloved',
-            badge: 'Preloved • 9.5/10',
-            price: 1190,
-            driveUrl: '',
-            fallbackImg: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=600&q=80',
-            description: 'Worn once, steam-sanitized & quality checked by zeecuse. Size M (Bust 38 in).',
-            options: ['Size M (Single Piece)']
-          },
-          {
-            id: 5,
-            name: 'Preloved Pastel Floral Girls Couture Frock',
-            category: 'Preloved',
-            badge: 'Preloved • Like New',
-            price: 750,
-            driveUrl: '',
-            fallbackImg: 'https://images.unsplash.com/photo-1621452773781-0f992fd195dc?auto=format&fit=crop&w=600&q=80',
-            description: 'Soft satin-cotton lined party frock for 4–5 years. Dry-cleaned & ready to wear.',
-            options: ['Age 4-5 Yrs (Single Piece)']
-          },
-          {
-            id: 6,
-            name: 'Linen Co-ord Twinning Lounge Set',
-            category: 'Mommy & Daughter',
-            badge: 'Pure Linen',
-            price: 2599,
-            driveUrl: '',
-            fallbackImg: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80',
-            description: 'Everyday comfort matching co-ords in organic oatmeal linen.',
-            options: ['Mom S + Kid 2-3Y', 'Mom M + Kid 4-5Y', 'Mom L + Kid 6-7Y']
-          }
-        ],
 
-        init() {
-          const savedProducts = localStorage.getItem('zeecuse_products');
-          const savedCart = localStorage.getItem('zeecuse_cart');
-          if (savedProducts) this.products = JSON.parse(savedProducts);
-          if (savedCart) this.cart = JSON.parse(savedCart);
+        async init() {
+          if (window.__zeecuseFirestoreReady) {
+            await window.__zeecuseFirestoreReady(this);
+          } else {
+            window.addEventListener('zeecuse:firestore-ready', () => {
+              if (window.__zeecuseFirestoreReady) {
+                window.__zeecuseFirestoreReady(this);
+              }
+            }, { once: true });
+          }
         },
 
-        saveState() {
-          localStorage.setItem('zeecuse_products', JSON.stringify(this.products));
-          localStorage.setItem('zeecuse_cart', JSON.stringify(this.cart));
+        async saveState() {
+          if (window.__zeecuseSaveCart) {
+            await window.__zeecuseSaveCart(this.cart);
+          }
+        },
+
+        toDriveLinkOnly(urlOrKey) {
+          if (!urlOrKey) return '';
+          const trimmed = String(urlOrKey).trim();
+          const match = trimmed.match(/[-\w]{25,}/);
+          if (match) {
+            return `https://lh3.googleusercontent.com/d/${match[0]}`;
+          }
+          return trimmed;
         },
 
         resolveDriveImage(item) {
           if (!item.driveUrl) return item.fallbackImg;
-          const match = item.driveUrl.match(/[-\w]{25,}/);
-          if (match) {
-            return `https://lh3.googleusercontent.com/d/${match[0]}`;
-          }
-          return item.driveUrl;
+          return this.toDriveLinkOnly(item.driveUrl);
         },
 
         get filteredProducts() {
@@ -457,7 +470,7 @@
           this.selectedOption = item.options[0] || 'Standard';
         },
 
-        addToCart(item) {
+        async addToCart(item) {
           const img = this.resolveDriveImage(item);
           const existing = this.cart.find(c => c.id === item.id && c.variant === this.selectedOption);
           if (existing) {
@@ -472,39 +485,68 @@
               qty: 1
             });
           }
-          this.saveState();
+          await this.saveState();
           this.modalItem = null;
           this.notify('Added to zeecuse bag');
         },
 
-        submitCustomOrder() {
+        async removeCartItem(idx) {
+          this.cart.splice(idx, 1);
+          await this.saveState();
+        },
+
+        async decrementCartItem(idx) {
+          const item = this.cart[idx];
+          if (!item) return;
+          if (item.qty > 1) {
+            item.qty--;
+          } else {
+            this.cart.splice(idx, 1);
+          }
+          await this.saveState();
+        },
+
+        async incrementCartItem(idx) {
+          const item = this.cart[idx];
+          if (!item) return;
+          item.qty++;
+          await this.saveState();
+        },
+
+        async submitCustomOrder() {
+          const driveLink = this.toDriveLinkOnly(this.customForm.driveRef) || 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80';
           this.cart.push({
             id: Date.now(),
             name: `Custom Stitch: ${this.customForm.type}`,
             price: 2500,
             variant: `Mom: ${this.customForm.mommySize} | Kid: ${this.customForm.daughterSize || 'N/A'}`,
-            image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80',
+            image: driveLink,
             qty: 1
           });
-          this.saveState();
+          await this.saveState();
           this.customForm = { type: 'Mommy & Daughter Combo Set', mommySize: '', daughterSize: '', notes: '', driveRef: '' };
           this.activeTab = 'cart';
           this.notify('Custom stitching added to bag');
         },
 
-        addDriveProduct() {
-          this.products.unshift({
-            id: Date.now(),
+        async addDriveProduct() {
+          const id = Date.now();
+          const driveLink = this.toDriveLinkOnly(this.newProduct.driveUrl);
+          const createdProduct = {
+            id,
             name: this.newProduct.name,
             category: this.newProduct.category,
             badge: this.newProduct.badge,
             price: Number(this.newProduct.price),
-            driveUrl: this.newProduct.driveUrl,
+            driveUrl: driveLink,
             fallbackImg: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=600&q=80',
             description: 'Stored in zeecuse Google Drive Catalogue.',
             options: ['Standard', 'Custom Fit']
-          });
-          this.saveState();
+          };
+          this.products.unshift(createdProduct);
+          if (window.__zeecuseSaveProduct) {
+            await window.__zeecuseSaveProduct(createdProduct);
+          }
           this.newProduct = { name: '', category: 'Mommy & Daughter', price: '', driveUrl: '', badge: 'New Arrival' };
           this.activeTab = 'shop';
           this.notify('Published from Google Drive');
@@ -523,5 +565,100 @@
       };
     }
   </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDocs,
+      setDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDV0p8Vr70Ez6rDXB4vKXxuUPxCmbMgQUQ",
+      authDomain: "zeecuse.firebaseapp.com",
+      projectId: "zeecuse",
+      storageBucket: "zeecuse.firebasestorage.app",
+      messagingSenderId: "143440554443",
+      appId: "1:143440554443:web:0b63f92fbef9aef6e22e4e",
+      measurementId: "G-3RK0MYM8RH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const PRODUCTS_COLLECTION = 'zeecuse_products';
+    const CART_DOC_REF = doc(db, 'zeecuse_state', 'cart');
+
+    window.__zeecuseSaveProduct = async function (product) {
+      try {
+        await setDoc(doc(db, PRODUCTS_COLLECTION, String(product.id)), {
+          ...product,
+          driveUrl: product.driveUrl || ''
+        });
+      } catch (err) {
+        console.error('Firestore product save error:', err);
+      }
+    };
+
+    window.__zeecuseSaveCart = async function (cartItems) {
+      try {
+        const sanitized = (cartItems || []).map((c) => ({
+          ...c,
+          image: c.image || ''
+        }));
+        await setDoc(CART_DOC_REF, { items: sanitized });
+      } catch (err) {
+        console.error('Firestore cart save error:', err);
+      }
+    };
+
+    window.__zeecuseFirestoreReady = async function (appState) {
+      try {
+        const snap = await getDocs(collection(db, PRODUCTS_COLLECTION));
+        if (snap.empty) {
+          for (const item of DEFAULT_ZEECUSE_PRODUCTS) {
+            await setDoc(doc(db, PRODUCTS_COLLECTION, String(item.id)), {
+              ...item,
+              driveUrl: item.driveUrl || ''
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Firestore seed check error:', err);
+      }
+
+      try {
+        onSnapshot(collection(db, PRODUCTS_COLLECTION), (snapshot) => {
+          if (!snapshot.empty) {
+            const items = snapshot.docs.map((d) => ({
+              ...d.data(),
+              driveUrl: appState.toDriveLinkOnly(d.data().driveUrl)
+            }));
+            items.sort((a, b) => Number(b.id) - Number(a.id));
+            appState.products = items;
+          }
+        });
+
+        onSnapshot(CART_DOC_REF, (docSnap) => {
+          if (docSnap.exists() && Array.isArray(docSnap.data().items)) {
+            appState.cart = docSnap.data().items.map((c) => ({
+              ...c,
+              image: appState.toDriveLinkOnly(c.image)
+            }));
+          }
+        });
+      } catch (err) {
+        console.error('Firestore listener error:', err);
+      }
+    };
+
+    window.dispatchEvent(new Event('zeecuse:firestore-ready'));
+  </script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </body>
 </html>
