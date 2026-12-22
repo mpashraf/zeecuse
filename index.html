@@ -29,7 +29,7 @@
   <header class="sticky top-0 z-30 bg-[#FAF8F6]/95 backdrop-blur-md border-b border-stone-200/80 px-4 py-3.5 flex items-center justify-between">
     <div>
       <button @click="navigatePublic('shop')" class="text-left">
-        <h1 class="brand-wordmark text-3xl font-bold lowercase text-rose-950 leading-none">zeecuse</h1>
+        <h1 class="brand-wordmark text-3xl font-bold lowercase text-rose-950 leading-none">zeecuze</h1>
         <p class="text-[10px] uppercase tracking-[0.18em] text-stone-500 mt-0.5">Twinning • Bespoke • Preloved</p>
       </button>
     </div>
@@ -97,91 +97,264 @@
           </div>
         </div>
 
-        <!-- Add New Item Form -->
-        <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-stone-900">Add New Item</h3>
-            <a :href="driveFolderUrl" target="_blank" class="text-[11px] font-semibold text-rose-900 underline">Drive Folder ↗</a>
-          </div>
-
-          <form @submit.prevent="addDriveProduct()" class="space-y-3 text-xs">
-            <div>
-              <label class="font-semibold text-stone-700 block mb-1">Item Name</label>
-              <input type="text" x-model="newProduct.name" placeholder="e.g. Blush Organza Twinning Set" required
-                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="font-semibold text-stone-700 block mb-1">Category</label>
-                <select x-model="newProduct.category" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-                  <option>Mommy & Daughter</option>
-                  <option>Custom Stitching</option>
-                  <option>Preloved</option>
-                </select>
-              </div>
-              <div>
-                <label class="font-semibold text-stone-700 block mb-1">Price</label>
-                <input type="number" step="0.01" x-model="newProduct.price" placeholder="2499" required
-                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-              </div>
-            </div>
-            <div>
-              <label class="font-semibold text-stone-700 block mb-1">Google Drive Image Link or File ID</label>
-              <input type="text" x-model="newProduct.driveUrl" placeholder="https://drive.google.com/file/d/FILE_ID/view" required
-                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-            </div>
-            <div>
-              <label class="font-semibold text-stone-700 block mb-1">Badge / Tag</label>
-              <input type="text" x-model="newProduct.badge" placeholder="e.g. New Arrival" required
-                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
-            </div>
-            <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl">
-              + Add Item to Firestore
-            </button>
-          </form>
+        <!-- Admin Sub-Tabs -->
+        <div class="flex gap-1.5 bg-white p-1.5 rounded-2xl border border-stone-200/80 text-xs font-semibold">
+          <button @click="adminTab = 'catalogue'" :class="adminTab === 'catalogue' ? 'bg-rose-950 text-white' : 'text-stone-600'" class="flex-1 py-2 rounded-xl transition">Catalogue</button>
+          <button @click="adminTab = 'offers'" :class="adminTab === 'offers' ? 'bg-rose-950 text-white' : 'text-stone-600'" class="flex-1 py-2 rounded-xl transition">Offers</button>
+          <button @click="adminTab = 'pricing'" :class="adminTab === 'pricing' ? 'bg-rose-950 text-white' : 'text-stone-600'" class="flex-1 py-2 rounded-xl transition">Pricing & Hero</button>
         </div>
 
-        <!-- Edit or Delete Existing Items -->
-        <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
-          <h3 class="text-sm font-bold text-stone-900">Manage Existing Items (Drive URL, Price & Delete)</h3>
+        <!-- ADMIN TAB 1: CATALOGUE -->
+        <div x-show="adminTab === 'catalogue'" class="space-y-4">
+          <!-- Add New Item Form -->
+          <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-stone-900">Add New Item</h3>
+              <a :href="driveFolderUrl" target="_blank" class="text-[11px] font-semibold text-rose-900 underline">Drive Folder ↗</a>
+            </div>
 
-          <div class="space-y-3">
-            <template x-for="item in products" :key="item.id">
-              <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 space-y-2.5 text-xs">
-                <div class="flex items-center gap-3">
-                  <img :src="resolveDriveImage(item)" @error="$event.target.src = item.fallbackImg"
-                    class="w-12 h-16 object-cover rounded-lg bg-stone-200 shrink-0">
-                  <div class="min-w-0 flex-1">
-                    <p class="font-bold text-stone-900 truncate" x-text="item.name"></p>
-                    <p class="text-[10px] text-stone-500" x-text="item.category"></p>
+            <form @submit.prevent="addDriveProduct()" class="space-y-3 text-xs">
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Item Name</label>
+                <input type="text" x-model="newProduct.name" placeholder="e.g. Blush Organza Twinning Set" required
+                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold text-stone-700 block mb-1">Category</label>
+                  <select x-model="newProduct.category" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+                    <option>Mommy & Daughter</option>
+                    <option>Custom Stitching</option>
+                    <option>Preloved</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold text-stone-700 block mb-1">Price</label>
+                  <input type="number" step="0.01" x-model="newProduct.price" placeholder="2499" required
+                    class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+                </div>
+              </div>
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Google Drive Image Link or File ID</label>
+                <input type="text" x-model="newProduct.driveUrl" placeholder="https://drive.google.com/file/d/FILE_ID/view" required
+                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold text-stone-700 block mb-1">Badge / Tag</label>
+                  <input type="text" x-model="newProduct.badge" placeholder="e.g. New Arrival" required
+                    class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+                </div>
+                <div>
+                  <label class="font-semibold text-stone-700 block mb-1">Options (comma-separated)</label>
+                  <input type="text" x-model="newProduct.optionsText" placeholder="Mom S+Kid 2Y, Custom"
+                    class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+                </div>
+              </div>
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Description</label>
+                <input type="text" x-model="newProduct.description" placeholder="Short fabric & fit summary"
+                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5">
+              </div>
+              <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl">
+                + Add Item to Firestore
+              </button>
+            </form>
+          </div>
+
+          <!-- Edit or Delete Existing Items (Fully Editable) -->
+          <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-stone-900">Manage Existing Items (Editable Name, Price, Badge, Drive URL)</h3>
+
+            <div class="space-y-3">
+              <template x-for="item in products" :key="item.id">
+                <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 space-y-2.5 text-xs">
+                  <div class="flex items-center gap-3">
+                    <img :src="resolveDriveImage(item)" @error="$event.target.src = item.fallbackImg"
+                      class="w-12 h-16 object-cover rounded-lg bg-stone-200 shrink-0">
+                    <div class="min-w-0 flex-1 space-y-1">
+                      <input type="text" x-model="item.name" placeholder="Item name"
+                        class="w-full bg-white border border-stone-200 rounded-lg px-2 py-1 text-xs font-bold text-stone-900">
+                      <div class="grid grid-cols-2 gap-1.5">
+                        <select x-model="item.category" class="bg-white border border-stone-200 rounded-lg px-2 py-1 text-[11px]">
+                          <option>Mommy & Daughter</option>
+                          <option>Custom Stitching</option>
+                          <option>Preloved</option>
+                        </select>
+                        <input type="text" x-model="item.badge" placeholder="Badge"
+                          class="bg-white border border-stone-200 rounded-lg px-2 py-1 text-[11px]">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-1">
+                      <label class="text-[10px] font-semibold text-stone-600 block mb-1">Price</label>
+                      <input type="number" step="0.01" x-model.number="item.price"
+                        class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-2 text-xs font-bold">
+                    </div>
+                    <div class="col-span-2">
+                      <label class="text-[10px] font-semibold text-stone-600 block mb-1">Google Drive URL</label>
+                      <input type="text" x-model="item.driveUrl" placeholder="https://drive.google.com/file/d/..."
+                        class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-2 text-xs">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="text-[10px] font-semibold text-stone-600 block mb-1">Description</label>
+                    <input type="text" x-model="item.description"
+                      class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs">
+                  </div>
+
+                  <div class="flex gap-2">
+                    <button @click="updateProductFull(item)"
+                      class="flex-1 bg-stone-900 hover:bg-rose-950 text-white font-semibold py-2 rounded-lg transition text-xs">
+                      Save Changes
+                    </button>
+                    <button @click="deleteProductItem(item)"
+                      class="px-3 bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-semibold py-2 rounded-lg transition text-xs">
+                      Delete
+                    </button>
                   </div>
                 </div>
+              </template>
+            </div>
+          </div>
+        </div>
 
-                <div class="grid grid-cols-3 gap-2">
-                  <div class="col-span-1">
-                    <label class="text-[10px] font-semibold text-stone-600 block mb-1">Price</label>
-                    <input type="number" step="0.01" x-model.number="item.price"
-                      class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-2 text-xs">
-                  </div>
-                  <div class="col-span-2">
-                    <label class="text-[10px] font-semibold text-stone-600 block mb-1">Google Drive URL</label>
-                    <input type="text" x-model="item.driveUrl" placeholder="https://drive.google.com/file/d/..."
-                      class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-2 text-xs">
-                  </div>
+        <!-- ADMIN TAB 2: OFFERS SLIDES MANAGER -->
+        <div x-show="adminTab === 'offers'" class="space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-stone-900">Add Offer Slide</h3>
+            <form @submit.prevent="addOfferSlide()" class="space-y-2.5 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-stone-700 block mb-1">Tag / Pill</label>
+                  <input type="text" x-model="newOffer.tag" placeholder="e.g. Limited Drop" required
+                    class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
                 </div>
+                <div>
+                  <label class="font-semibold text-stone-700 block mb-1">Promo Code (Optional)</label>
+                  <input type="text" x-model="newOffer.code" placeholder="e.g. ZEE20"
+                    class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+                </div>
+              </div>
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Headline</label>
+                <input type="text" x-model="newOffer.title" placeholder="e.g. Flat 20% Off Mommy-Daughter Sets" required
+                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Subtitle</label>
+                <input type="text" x-model="newOffer.subtitle" placeholder="e.g. Valid on organza & linen combos this week"
+                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-stone-700 block mb-1">CTA Button Text</label>
+                  <input type="text" x-model="newOffer.ctaText" placeholder="Shop Sets"
+                    class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+                </div>
+                <div>
+                  <label class="font-semibold text-stone-700 block mb-1">Theme</label>
+                  <select x-model="newOffer.theme" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+                    <option value="rose">Rose Velvet</option>
+                    <option value="amber">Amber Gold</option>
+                    <option value="emerald">Emerald Studio</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Drive Image Link (Optional)</label>
+                <input type="text" x-model="newOffer.driveUrl" placeholder="https://drive.google.com/file/d/..."
+                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+              </div>
+              <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-2.5 rounded-xl">
+                + Add Offer Slide
+              </button>
+            </form>
+          </div>
 
+          <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-stone-900">Active Offer Slides (Editable)</h3>
+            <template x-for="(slide, idx) in offers" :key="slide.id">
+              <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-stone-800" x-text="`Slide #${idx + 1}`"></span>
+                  <label class="flex items-center gap-1.5 text-[11px] font-semibold">
+                    <input type="checkbox" x-model="slide.active" class="rounded">
+                    <span>Active</span>
+                  </label>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="text" x-model="slide.tag" placeholder="Tag" class="bg-white border border-stone-200 rounded-lg px-2.5 py-1.5">
+                  <input type="text" x-model="slide.code" placeholder="Code" class="bg-white border border-stone-200 rounded-lg px-2.5 py-1.5">
+                </div>
+                <input type="text" x-model="slide.title" placeholder="Headline" class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 font-semibold">
+                <input type="text" x-model="slide.subtitle" placeholder="Subtitle" class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-1.5">
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="text" x-model="slide.ctaText" placeholder="CTA Text" class="bg-white border border-stone-200 rounded-lg px-2.5 py-1.5">
+                  <select x-model="slide.theme" class="bg-white border border-stone-200 rounded-lg px-2.5 py-1.5">
+                    <option value="rose">Rose Velvet</option>
+                    <option value="amber">Amber Gold</option>
+                    <option value="emerald">Emerald Studio</option>
+                  </select>
+                </div>
+                <input type="text" x-model="slide.driveUrl" placeholder="Drive Image URL (optional)" class="w-full bg-white border border-stone-200 rounded-lg px-2.5 py-1.5">
                 <div class="flex gap-2">
-                  <button @click="updateProductDriveAndPrice(item)"
-                    class="flex-1 bg-stone-900 hover:bg-rose-950 text-white font-semibold py-2 rounded-lg transition text-xs">
-                    Save Price & Drive Link
+                  <button @click="saveOfferSlide(slide)" class="flex-1 bg-stone-900 hover:bg-rose-950 text-white font-semibold py-2 rounded-lg">
+                    Save Slide
                   </button>
-                  <button @click="deleteProductItem(item)"
-                    class="px-3 bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-semibold py-2 rounded-lg transition text-xs">
+                  <button @click="deleteOfferSlide(slide.id)" class="px-3 bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-semibold py-2 rounded-lg">
                     Delete
                   </button>
                 </div>
               </div>
             </template>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 3: PRICING & HERO CONFIG -->
+        <div x-show="adminTab === 'pricing'" class="space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm space-y-3 text-xs">
+            <h3 class="text-sm font-bold text-stone-900">Global Pricing & Storefront Settings</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Currency Symbol</label>
+                <input type="text" x-model="pricingConfig.currency" placeholder="₹"
+                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="font-semibold text-stone-700 block mb-1">Custom Stitch Base Price</label>
+                <input type="number" step="0.01" x-model.number="pricingConfig.customStitchBasePrice"
+                  class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+              </div>
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">WhatsApp Order Number (with country code)</label>
+              <input type="text" x-model="pricingConfig.whatsappNumber" placeholder="919000000000"
+                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+            </div>
+            <hr class="border-stone-200/70">
+            <h4 class="font-bold text-stone-900">Home Hero Banner</h4>
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Hero Eyebrow Pill</label>
+              <input type="text" x-model="pricingConfig.heroBadge"
+                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Hero Title</label>
+              <input type="text" x-model="pricingConfig.heroTitle"
+                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700 block mb-1">Hero Subtitle</label>
+              <textarea x-model="pricingConfig.heroSubtitle" rows="2"
+                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2"></textarea>
+            </div>
+            <button @click="savePricingConfig()" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl">
+              Save Pricing & Hero Settings
+            </button>
           </div>
         </div>
       </div>
@@ -196,14 +369,57 @@
         class="w-full text-sm bg-stone-100 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-rose-900/30">
     </div>
 
-    <!-- TAB 1: CATALOGUE / SHOP -->
+    <!-- TAB 1: MOBILE-APP HOME / CATALOGUE -->
     <main x-show="activeTab === 'shop'" class="px-4 pt-4 space-y-5">
 
-      <!-- Editorial Hero Banner -->
+      <!-- App-Style Swipeable Offer Slide Carousel -->
+      <section x-show="activeOffers.length > 0" class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Offers & Drops</span>
+          <div class="flex gap-1">
+            <template x-for="(slide, i) in activeOffers" :key="slide.id">
+              <button @click="offerIndex = i"
+                :class="offerIndex === i ? 'w-4 bg-rose-950' : 'w-1.5 bg-stone-300'"
+                class="h-1.5 rounded-full transition-all"></button>
+            </template>
+          </div>
+        </div>
+
+        <div class="relative overflow-hidden rounded-2xl shadow-sm">
+          <div class="flex transition-transform duration-300 ease-out" :style="`transform: translateX(-${offerIndex * 100}%)`">
+            <template x-for="slide in activeOffers" :key="slide.id">
+              <div class="w-full shrink-0 p-4 text-white relative overflow-hidden min-h-[126px] flex flex-col justify-between"
+                :class="{
+                  'bg-gradient-to-r from-rose-950 via-rose-900 to-rose-800': slide.theme === 'rose',
+                  'bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 text-stone-950': slide.theme === 'amber',
+                  'bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-800': slide.theme === 'emerald'
+                }">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] uppercase tracking-widest font-bold px-2.5 py-0.5 rounded-full bg-black/20" x-text="slide.tag || 'Offer'"></span>
+                  <span x-show="slide.code" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-white/90 text-stone-900" x-text="`CODE: ${slide.code}`"></span>
+                </div>
+                <div class="mt-2">
+                  <h3 class="text-base font-bold leading-snug" x-text="slide.title"></h3>
+                  <p class="text-[11px] opacity-90 mt-0.5 line-clamp-1" x-text="slide.subtitle"></p>
+                </div>
+                <div class="mt-3 flex items-center justify-between">
+                  <button @click="applyOfferSlide(slide)" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white text-stone-950 active:scale-95 transition" x-text="slide.ctaText || 'Explore'"></button>
+                  <div class="flex gap-1.5" x-show="activeOffers.length > 1">
+                    <button @click="prevOffer()" class="w-7 h-7 rounded-full bg-black/25 flex items-center justify-center text-xs">‹</button>
+                    <button @click="nextOffer()" class="w-7 h-7 rounded-full bg-black/25 flex items-center justify-center text-xs">›</button>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Hero Banner (Editable via Admin) -->
       <section class="rounded-2xl bg-gradient-to-br from-rose-950 via-rose-900 to-stone-900 text-white p-5 relative overflow-hidden shadow-sm">
-        <span class="inline-block text-[10px] uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full mb-2">Curated Studio</span>
-        <h2 class="brand-wordmark text-2xl font-semibold leading-snug">Mommy & Daughter Twinning, Custom Tailored & Preloved</h2>
-        <p class="text-xs text-rose-100/85 mt-1.5 leading-relaxed">Handcrafted matching silhouettes, made-to-measure stitching, and quality-verified preloved dresses.</p>
+        <span class="inline-block text-[10px] uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full mb-2" x-text="pricingConfig.heroBadge"></span>
+        <h2 class="brand-wordmark text-2xl font-semibold leading-snug" x-text="pricingConfig.heroTitle"></h2>
+        <p class="text-xs text-rose-100/85 mt-1.5 leading-relaxed" x-text="pricingConfig.heroSubtitle"></p>
         <div class="mt-4 flex gap-2">
           <button @click="activeTab = 'stitching'" class="bg-white text-rose-950 text-xs font-semibold px-3.5 py-2 rounded-xl active:scale-95 transition">Book Custom Stitching</button>
           <button @click="selectedCategory = 'Preloved'" class="bg-white/15 text-white text-xs font-medium px-3.5 py-2 rounded-xl active:scale-95 transition">Shop Preloved</button>
@@ -259,7 +475,10 @@
     <!-- TAB 2: CUSTOM STITCHING STUDIO -->
     <main x-show="activeTab === 'stitching'" x-cloak class="px-4 pt-4 space-y-4">
       <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm">
-        <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Custom Stitching Studio</h2>
+        <div class="flex items-center justify-between">
+          <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Custom Stitching Studio</h2>
+          <span class="text-xs font-bold text-rose-950 bg-rose-50 px-2.5 py-1 rounded-full" x-text="`Base ${formatPrice(pricingConfig.customStitchBasePrice)}`"></span>
+        </div>
         <p class="text-xs text-stone-500 mt-1">Send your fabric preference, measurements, or reference link for bespoke Mommy & Daughter outfits.</p>
 
         <form @submit.prevent="submitCustomOrder()" class="mt-4 space-y-3 text-xs">
@@ -295,18 +514,42 @@
           </div>
 
           <button type="submit" class="w-full bg-rose-950 text-white font-semibold py-3 rounded-xl shadow-sm active:scale-98 transition">
-            Add Custom Stitching Request to Bag
+            Add Custom Stitching Request to Bag (<span x-text="formatPrice(pricingConfig.customStitchBasePrice)"></span>)
           </button>
         </form>
       </div>
     </main>
 
-    <!-- TAB 3: OFFERS (CURRENTLY BLANK) -->
-    <main x-show="activeTab === 'offers'" x-cloak class="px-4 pt-4">
-      <div class="bg-white rounded-2xl p-8 text-center border border-stone-200/80 shadow-sm min-h-[220px] flex flex-col items-center justify-center">
-        <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Offers</h2>
-        <p class="text-xs text-stone-400 mt-1">No active offers right now. Check back soon.</p>
+    <!-- TAB 3: OFFERS (LIVE FROM ADMIN) -->
+    <main x-show="activeTab === 'offers'" x-cloak class="px-4 pt-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="brand-wordmark text-2xl font-bold text-rose-950">Offers & Drops</h2>
+        <span class="text-[11px] text-stone-500" x-text="`${activeOffers.length} active`"></span>
       </div>
+
+      <template x-if="activeOffers.length === 0">
+        <div class="bg-white rounded-2xl p-8 text-center border border-stone-200/80 shadow-sm min-h-[220px] flex flex-col items-center justify-center">
+          <h3 class="brand-wordmark text-xl font-bold text-rose-950">No Active Offers</h3>
+          <p class="text-xs text-stone-400 mt-1">Admin can publish slides from the Offers tab in /admin.</p>
+        </div>
+      </template>
+
+      <template x-for="slide in activeOffers" :key="slide.id">
+        <div class="rounded-2xl p-4 text-white shadow-sm space-y-2"
+          :class="{
+            'bg-gradient-to-r from-rose-950 via-rose-900 to-rose-800': slide.theme === 'rose',
+            'bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 text-stone-950': slide.theme === 'amber',
+            'bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-800': slide.theme === 'emerald'
+          }">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-widest font-bold px-2.5 py-0.5 rounded-full bg-black/20" x-text="slide.tag || 'Offer'"></span>
+            <span x-show="slide.code" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-white/90 text-stone-900" x-text="`CODE: ${slide.code}`"></span>
+          </div>
+          <h3 class="text-base font-bold" x-text="slide.title"></h3>
+          <p class="text-xs opacity-90" x-text="slide.subtitle"></p>
+          <button @click="applyOfferSlide(slide)" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-white text-stone-950 mt-1" x-text="slide.ctaText || 'Shop Now'"></button>
+        </div>
+      </template>
     </main>
 
     <!-- TAB 4: SHOPPING BAG & WHATSAPP CHECKOUT -->
@@ -327,7 +570,11 @@
             <div class="flex-1 min-w-0">
               <h3 class="text-xs font-bold text-stone-900 truncate" x-text="c.name"></h3>
               <p class="text-[11px] text-stone-500 mt-0.5" x-text="c.variant"></p>
-              <p class="text-xs font-bold text-rose-950 mt-1" x-text="formatPrice(c.price * c.qty)"></p>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[10px] text-stone-400">Price:</span>
+                <input type="number" step="0.01" x-model.number="c.price" @change="saveState()"
+                  class="w-20 bg-stone-50 border border-stone-200 rounded-md px-1.5 py-0.5 text-xs font-bold text-rose-950">
+              </div>
             </div>
             <div class="flex flex-col items-end gap-1.5">
               <button @click="removeCartItem(idx)" class="text-[10px] text-stone-400 hover:text-red-600">Remove</button>
@@ -357,7 +604,7 @@
     <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-2 flex justify-around items-center z-40">
       <button @click="activeTab = 'shop'" :class="activeTab === 'shop' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-        <span>Catalogue</span>
+        <span>Home</span>
       </button>
       <button @click="activeTab = 'stitching'" :class="activeTab === 'stitching' ? 'text-rose-950 font-bold' : 'text-stone-400'" class="flex flex-col items-center gap-0.5 text-[10px]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>
@@ -483,20 +730,43 @@
       }
     ];
 
+    const DEFAULT_OFFERS = [
+      {
+        id: 101,
+        tag: 'Festive Drop',
+        code: 'TWIN20',
+        title: 'Mommy & Daughter Twinning Sale',
+        subtitle: 'Curated matching silhouettes ready to ship',
+        ctaText: 'Shop Twinning',
+        theme: 'rose',
+        targetCategory: 'Mommy & Daughter',
+        driveUrl: '',
+        active: true
+      },
+      {
+        id: 102,
+        tag: 'Bespoke Studio',
+        code: 'STITCH',
+        title: 'Custom Stitching Slots Open',
+        subtitle: 'Made-to-measure gowns & festive combos in 5–7 days',
+        ctaText: 'Book Stitching',
+        theme: 'amber',
+        targetTab: 'stitching',
+        driveUrl: '',
+        active: true
+      }
+    ];
+
     function zeecuseApp() {
       return {
         driveFolderUrl: 'https://drive.google.com/drive/folders/1MYrkL-SnWt06fYph100zCpDsIp0h6U47',
-        whatsappNumber: '919000000000',
-        currency: '₹',
         activeTab: 'shop',
+        adminTab: 'catalogue',
         isAdminRoute: false,
         adminAuthenticated: false,
         adminLoggingIn: false,
         adminLoginError: '',
-        adminLogin: {
-          username: '',
-          password: ''
-        },
+        adminLogin: { username: '', password: '' },
         showSearch: false,
         searchQuery: '',
         selectedCategory: 'All',
@@ -507,6 +777,27 @@
         customerName: '',
         cart: [],
         products: [...DEFAULT_ZEECUSE_PRODUCTS],
+        offers: [...DEFAULT_OFFERS],
+        offerIndex: 0,
+        offerTimer: null,
+        pricingConfig: {
+          currency: '₹',
+          customStitchBasePrice: 2500,
+          whatsappNumber: '919000000000',
+          heroBadge: 'Curated Studio',
+          heroTitle: 'Mommy & Daughter Twinning, Custom Tailored & Preloved',
+          heroSubtitle: 'Handcrafted matching silhouettes, made-to-measure stitching, and quality-verified preloved dresses.'
+        },
+        newOffer: {
+          tag: 'Limited Offer',
+          code: '',
+          title: '',
+          subtitle: '',
+          ctaText: 'Shop Now',
+          theme: 'rose',
+          driveUrl: '',
+          active: true
+        },
         customForm: {
           type: 'Mommy & Daughter Combo Set',
           mommySize: '',
@@ -519,7 +810,13 @@
           category: 'Mommy & Daughter',
           price: '',
           driveUrl: '',
-          badge: 'New Arrival'
+          badge: 'New Arrival',
+          optionsText: 'Mom S + Kid 2-3Y, Mom M + Kid 4-5Y, Custom Size',
+          description: 'Stored in zeecuse Google Drive Catalogue.'
+        },
+
+        get activeOffers() {
+          return this.offers.filter(o => o.active !== false);
         },
 
         syncRoute() {
@@ -578,6 +875,12 @@
           this.syncRoute();
           window.addEventListener('hashchange', () => this.syncRoute());
 
+          this.offerTimer = setInterval(() => {
+            if (!this.isAdminRoute && this.activeTab === 'shop' && this.activeOffers.length > 1) {
+              this.nextOffer();
+            }
+          }, 5000);
+
           if (window.__zeecuseFirestoreReady) {
             await window.__zeecuseFirestoreReady(this);
           } else {
@@ -586,6 +889,30 @@
                 window.__zeecuseFirestoreReady(this);
               }
             }, { once: true });
+          }
+        },
+
+        nextOffer() {
+          if (!this.activeOffers.length) return;
+          this.offerIndex = (this.offerIndex + 1) % this.activeOffers.length;
+        },
+
+        prevOffer() {
+          if (!this.activeOffers.length) return;
+          this.offerIndex = (this.offerIndex - 1 + this.activeOffers.length) % this.activeOffers.length;
+        },
+
+        applyOfferSlide(slide) {
+          if (slide.targetTab) {
+            this.activeTab = slide.targetTab;
+            return;
+          }
+          if (slide.targetCategory && this.categories.includes(slide.targetCategory)) {
+            this.selectedCategory = slide.targetCategory;
+          }
+          this.activeTab = 'shop';
+          if (slide.code) {
+            this.notify(`Offer code ${slide.code} noted for checkout`);
           }
         },
 
@@ -624,16 +951,16 @@
         },
 
         get cartTotal() {
-          return this.cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+          return this.cart.reduce((sum, i) => sum + (Number(i.price || 0) * i.qty), 0);
         },
 
         formatPrice(val) {
-          return `${this.currency}${Number(val).toLocaleString()}`;
+          return `${this.pricingConfig.currency || '₹'}${Number(val || 0).toLocaleString()}`;
         },
 
         openProductModal(item) {
           this.modalItem = item;
-          this.selectedOption = item.options[0] || 'Standard';
+          this.selectedOption = (item.options && item.options[0]) || 'Standard';
         },
 
         async addToCart(item) {
@@ -684,7 +1011,7 @@
           this.cart.push({
             id: Date.now(),
             name: `Custom Stitch: ${this.customForm.type}`,
-            price: 2500,
+            price: Number(this.pricingConfig.customStitchBasePrice || 2500),
             variant: `Mom: ${this.customForm.mommySize} | Kid: ${this.customForm.daughterSize || 'N/A'}`,
             image: driveLink,
             qty: 1
@@ -698,6 +1025,10 @@
         async addDriveProduct() {
           const id = Date.now();
           const driveLink = this.toDriveLinkOnly(this.newProduct.driveUrl);
+          const options = (this.newProduct.optionsText || 'Standard, Custom Fit')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean);
           const createdProduct = {
             id,
             name: this.newProduct.name,
@@ -706,18 +1037,26 @@
             price: Number(this.newProduct.price),
             driveUrl: driveLink,
             fallbackImg: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=600&q=80',
-            description: 'Stored in zeecuse Google Drive Catalogue.',
-            options: ['Standard', 'Custom Fit']
+            description: this.newProduct.description || 'Stored in zeecuse Google Drive Catalogue.',
+            options: options.length ? options : ['Standard', 'Custom Fit']
           };
           this.products.unshift(createdProduct);
           if (window.__zeecuseSaveProduct) {
             await window.__zeecuseSaveProduct(createdProduct);
           }
-          this.newProduct = { name: '', category: 'Mommy & Daughter', price: '', driveUrl: '', badge: 'New Arrival' };
+          this.newProduct = {
+            name: '',
+            category: 'Mommy & Daughter',
+            price: '',
+            driveUrl: '',
+            badge: 'New Arrival',
+            optionsText: 'Mom S + Kid 2-3Y, Mom M + Kid 4-5Y, Custom Size',
+            description: 'Stored in zeecuse Google Drive Catalogue.'
+          };
           this.notify('Item added to Firestore');
         },
 
-        async updateProductDriveAndPrice(item) {
+        async updateProductFull(item) {
           const updated = {
             ...item,
             price: Number(item.price),
@@ -725,10 +1064,10 @@
           };
           item.price = updated.price;
           item.driveUrl = updated.driveUrl;
-          if (window.__zeecuseUpdateDriveAndPrice) {
-            await window.__zeecuseUpdateDriveAndPrice(updated);
+          if (window.__zeecuseSaveProduct) {
+            await window.__zeecuseSaveProduct(updated);
           }
-          this.notify('Updated Drive URL & price');
+          this.notify('Saved item changes');
         },
 
         async deleteProductItem(item) {
@@ -740,10 +1079,62 @@
           this.notify('Item deleted');
         },
 
+        async addOfferSlide() {
+          const slide = {
+            id: Date.now(),
+            tag: this.newOffer.tag || 'Offer',
+            code: (this.newOffer.code || '').trim().toUpperCase(),
+            title: this.newOffer.title,
+            subtitle: this.newOffer.subtitle || '',
+            ctaText: this.newOffer.ctaText || 'Shop Now',
+            theme: this.newOffer.theme || 'rose',
+            driveUrl: this.toDriveLinkOnly(this.newOffer.driveUrl),
+            active: true
+          };
+          this.offers.unshift(slide);
+          if (window.__zeecuseSaveOffer) {
+            await window.__zeecuseSaveOffer(slide);
+          }
+          this.newOffer = { tag: 'Limited Offer', code: '', title: '', subtitle: '', ctaText: 'Shop Now', theme: 'rose', driveUrl: '', active: true };
+          this.offerIndex = 0;
+          this.notify('Offer slide added');
+        },
+
+        async saveOfferSlide(slide) {
+          const normalized = { ...slide, driveUrl: this.toDriveLinkOnly(slide.driveUrl) };
+          if (window.__zeecuseSaveOffer) {
+            await window.__zeecuseSaveOffer(normalized);
+          }
+          this.notify('Offer slide saved');
+        },
+
+        async deleteOfferSlide(offerId) {
+          this.offers = this.offers.filter(o => String(o.id) !== String(offerId));
+          this.offerIndex = 0;
+          if (window.__zeecuseDeleteOffer) {
+            await window.__zeecuseDeleteOffer(offerId);
+          }
+          this.notify('Offer slide deleted');
+        },
+
+        async savePricingConfig() {
+          const cfg = {
+            ...this.pricingConfig,
+            customStitchBasePrice: Number(this.pricingConfig.customStitchBasePrice || 2500),
+            currency: (this.pricingConfig.currency || '₹').trim()
+          };
+          this.pricingConfig = cfg;
+          if (window.__zeecuseSaveConfig) {
+            await window.__zeecuseSaveConfig(cfg);
+          }
+          this.notify('Pricing & hero settings saved');
+        },
+
         checkoutWhatsApp() {
           const lines = this.cart.map((c, i) => `${i + 1}. ${c.name} (${c.variant}) x${c.qty} - ${this.formatPrice(c.price * c.qty)}`);
           const text = `Hello zeecuse! I'd like to place an order:\n\n${lines.join('\n')}\n\nTotal: ${this.formatPrice(this.cartTotal)}\nCustomer: ${this.customerName || 'Guest'}`;
-          window.open(`https://wa.me/${this.whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank');
+          const waNum = (this.pricingConfig.whatsappNumber || '919000000000').replace(/\D/g, '');
+          window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(text)}`, '_blank');
         },
 
         notify(msg) {
@@ -762,7 +1153,6 @@
       doc,
       getDocs,
       setDoc,
-      updateDoc,
       deleteDoc,
       query,
       where,
@@ -783,8 +1173,10 @@
     const db = getFirestore(app);
 
     const PRODUCTS_COLLECTION = 'zeecuse_products';
+    const OFFERS_COLLECTION = 'zeecuse_offers';
     const ADMINS_COLLECTION = 'zeecuse_admins';
     const CART_DOC_REF = doc(db, 'zeecuse_state', 'cart');
+    const CONFIG_DOC_REF = doc(db, 'zeecuse_state', 'config');
 
     window.__zeecuseVerifyAdmin = async function (username, password) {
       const q = query(
@@ -800,21 +1192,11 @@
       try {
         await setDoc(doc(db, PRODUCTS_COLLECTION, String(product.id)), {
           ...product,
-          driveUrl: product.driveUrl || ''
-        });
-      } catch (err) {
-        console.error('Firestore product save error:', err);
-      }
-    };
-
-    window.__zeecuseUpdateDriveAndPrice = async function (product) {
-      try {
-        await updateDoc(doc(db, PRODUCTS_COLLECTION, String(product.id)), {
           price: Number(product.price),
           driveUrl: product.driveUrl || ''
         });
       } catch (err) {
-        console.error('Firestore product update error:', err);
+        console.error('Firestore product save error:', err);
       }
     };
 
@@ -826,10 +1208,38 @@
       }
     };
 
+    window.__zeecuseSaveOffer = async function (offer) {
+      try {
+        await setDoc(doc(db, OFFERS_COLLECTION, String(offer.id)), {
+          ...offer,
+          driveUrl: offer.driveUrl || ''
+        });
+      } catch (err) {
+        console.error('Firestore offer save error:', err);
+      }
+    };
+
+    window.__zeecuseDeleteOffer = async function (offerId) {
+      try {
+        await deleteDoc(doc(db, OFFERS_COLLECTION, String(offerId)));
+      } catch (err) {
+        console.error('Firestore offer delete error:', err);
+      }
+    };
+
+    window.__zeecuseSaveConfig = async function (config) {
+      try {
+        await setDoc(CONFIG_DOC_REF, config, { merge: true });
+      } catch (err) {
+        console.error('Firestore config save error:', err);
+      }
+    };
+
     window.__zeecuseSaveCart = async function (cartItems) {
       try {
         const sanitized = (cartItems || []).map((c) => ({
           ...c,
+          price: Number(c.price || 0),
           image: c.image || ''
         }));
         await setDoc(CART_DOC_REF, { items: sanitized });
@@ -849,6 +1259,13 @@
             });
           }
         }
+
+        const offerSnap = await getDocs(collection(db, OFFERS_COLLECTION));
+        if (offerSnap.empty) {
+          for (const slide of DEFAULT_OFFERS) {
+            await setDoc(doc(db, OFFERS_COLLECTION, String(slide.id)), slide);
+          }
+        }
       } catch (err) {
         console.error('Firestore seed check error:', err);
       }
@@ -861,6 +1278,21 @@
           }));
           items.sort((a, b) => Number(b.id) - Number(a.id));
           appState.products = items;
+        });
+
+        onSnapshot(collection(db, OFFERS_COLLECTION), (snapshot) => {
+          const slides = snapshot.docs.map((d) => ({
+            ...d.data(),
+            driveUrl: appState.toDriveLinkOnly(d.data().driveUrl)
+          }));
+          slides.sort((a, b) => Number(b.id) - Number(a.id));
+          appState.offers = slides;
+        });
+
+        onSnapshot(CONFIG_DOC_REF, (docSnap) => {
+          if (docSnap.exists()) {
+            appState.pricingConfig = { ...appState.pricingConfig, ...docSnap.data() };
+          }
         });
 
         onSnapshot(CART_DOC_REF, (docSnap) => {
